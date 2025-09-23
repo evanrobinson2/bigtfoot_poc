@@ -1,0 +1,58 @@
+version: '3.8'
+
+services:
+  openwebui:
+    image: ghcr.io/open-webui/open-webui:main
+    container_name: dreamsmith-openwebui
+    ports:
+      - "3000:8080"
+    volumes:
+      - openwebui_data:/app/backend/data
+      - ./my-filters:/app/backend/data/functions
+    environment:
+      - ENV=dev  # Enable API documentation and full endpoints
+      - WEBUI_AUTH=True  # Enable authentication for API access
+      - CORS_ALLOWED_ORIGINS=*  # Allow cross-origin requests
+      - OLLAMA_BASE_URL=http://host.docker.internal:11434  # Connect to host Ollama
+    restart: unless-stopped
+    networks:
+      - dreamsmith-network
+    extra_hosts:
+      - "host.docker.internal:host-gateway"  # Allow container to access host services
+
+  tool-server:
+    build: ./src
+    container_name: dreamsmith-tool-server
+    ports:
+      - "8000:8000"
+    environment:
+      - OPENWEBUI_URL=http://openwebui:8080
+      - API_KEY=your_api_key_here
+    depends_on:
+      - openwebui
+    restart: unless-stopped
+    networks:
+      - dreamsmith-network
+
+  expert-orchestrator:
+    build: ./src
+    container_name: dreamsmith-orchestrator
+    ports:
+      - "8001:8001"
+    environment:
+      - OPENWEBUI_URL=http://openwebui:8080
+      - TOOL_SERVER_URL=http://tool-server:8000
+      - API_KEY=your_api_key_here
+    depends_on:
+      - openwebui
+      - tool-server
+    restart: unless-stopped
+    networks:
+      - dreamsmith-network
+
+volumes:
+  openwebui_data:
+
+networks:
+  dreamsmith-network:
+    driver: bridge

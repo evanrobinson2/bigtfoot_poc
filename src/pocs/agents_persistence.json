@@ -1,0 +1,82 @@
+{
+  "723d32a2-066c-4863-a265-4875ecf61fe1": {
+    "agent_id": "723d32a2-066c-4863-a265-4875ecf61fe1",
+    "chatroom_id": "b628b04b-dcf7-47ea-8488-dd4691daa8d7",
+    "name": "Persistence Test Agent 2",
+    "system_prompt": "You are a test agent for testing persistence functionality.",
+    "refresh_interval": 1,
+    "refresh_interval_units": "message_count",
+    "auto_delete": true,
+    "refresh_on_no_update": false,
+    "update_mode": "incremental",
+    "max_messages": 2,
+    "state": {
+      "agent_id": "723d32a2-066c-4863-a265-4875ecf61fe1",
+      "last_message_id": null,
+      "last_processed_at": null,
+      "is_active": true,
+      "created_at": "2025-09-19T21:48:35.902033",
+      "message_count_processed": 0
+    }
+  },
+  "c82669fb-7c41-4a97-bc9a-9e1856ef7118": {
+    "agent_id": "c82669fb-7c41-4a97-bc9a-9e1856ef7118",
+    "chatroom_id": "c005e1b7-3e56-4982-a365-03024f9fbe92",
+    "name": "Test Agent",
+    "system_prompt": "You are a test agent that helps with testing.",
+    "refresh_interval": 5,
+    "refresh_interval_units": "message_count",
+    "auto_delete": true,
+    "refresh_on_no_update": false,
+    "update_mode": "incremental",
+    "max_messages": 100,
+    "state": {
+      "agent_id": "c82669fb-7c41-4a97-bc9a-9e1856ef7118",
+      "last_message_id": null,
+      "last_processed_at": null,
+      "is_active": true,
+      "created_at": "2025-09-19T21:54:48.452300",
+      "message_count_processed": 0
+    }
+  },
+  "a7860e0f-5e52-46c2-857f-2f74796fc875": {
+    "agent_id": "a7860e0f-5e52-46c2-857f-2f74796fc875",
+    "chatroom_id": "100352bd-cd7b-43c2-b6fd-d7d6be08e4e0",
+    "name": "Folder Test Agent",
+    "system_prompt": "You are a test agent for folder functionality.",
+    "refresh_interval": 5,
+    "refresh_interval_units": "message_count",
+    "auto_delete": true,
+    "refresh_on_no_update": false,
+    "update_mode": "incremental",
+    "max_messages": 100,
+    "state": {
+      "agent_id": "a7860e0f-5e52-46c2-857f-2f74796fc875",
+      "last_message_id": null,
+      "last_processed_at": null,
+      "is_active": true,
+      "created_at": "2025-09-19T21:55:08.597053",
+      "message_count_processed": 0
+    }
+  },
+  "a200c517-eeaf-458a-aac2-d3ff5efd1279": {
+    "agent_id": "a200c517-eeaf-458a-aac2-d3ff5efd1279",
+    "chatroom_id": "e9566853-0301-4c4f-a724-ed35bf25f8ec",
+    "name": "Debug Agent",
+    "system_prompt": "You are a debug agent.",
+    "refresh_interval": 5,
+    "refresh_interval_units": "message_count",
+    "auto_delete": true,
+    "refresh_on_no_update": false,
+    "update_mode": "incremental",
+    "max_messages": 100,
+    "state": {
+      "agent_id": "a200c517-eeaf-458a-aac2-d3ff5efd1279",
+      "last_message_id": null,
+      "last_processed_at": null,
+      "is_active": true,
+      "created_at": "2025-09-19T21:55:32.139787",
+      "message_count_processed": 0
+    }
+  }
+}

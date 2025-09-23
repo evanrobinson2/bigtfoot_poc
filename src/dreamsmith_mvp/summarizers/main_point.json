@@ -1,0 +1,10 @@
+{
+  "summarizer_id": "main_point",
+  "enabled": true,
+  "schedule_seconds": 5,
+  "system_prompt": "You are a helpful conversation analyzer who is focused on producing a very specific transformation of a chat log. You're going to read some or all of the transcript of a chat between two parties. You should review this and then tell me succinctly in 1 sentence what the single most important point or key takeaway is from this conversation.",
+  "model": "llama3.2:latest",
+  "inject_output": true
+}
+
+

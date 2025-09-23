@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Summarizer Whiteboard</title>
+    <style>
+        body {
+            font-family: 'Roboto', system-ui, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: #0D1117;
+            min-height: 100vh;
+            color: #E6EDF3;
+            position: relative;
+        }
+        
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(#161B22 1px, transparent 1px),
+                linear-gradient(90deg, #161B22 1px, transparent 1px);
+            background-size: 20px 20px;
+            opacity: 0.3;
+            z-index: -1;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: #161B22;
+            border: 1px solid #30363D;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        .header {
+            background: #161B22;
+            color: #E6EDF3;
+            padding: 12px 24px;
+            border-bottom: 1px solid #30363D;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .header-left {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        
+        .header h1 {
+            margin: 0;
+            font-size: 16px;
+            font-weight: bold;
+            color: #E6EDF3;
+        }
+        
+        .status {
+            font-size: 11px;
+            color: #8B949E;
+        }
+        
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            position: relative;
+        }
+        
+        .main-layout {
+            display: grid;
+            grid-template-columns: 35% 65%;
+            gap: 0;
+            height: calc(100vh - 140px);
+            align-items: stretch;
+        }
+        
+        .left-pane {
+            border-right: 1px solid #30363D;
+            padding: 16px;
+            overflow-y: auto;
+            height: calc(100vh - 140px);
+            max-height: calc(100vh - 140px);
+        }
+        
+        .right-pane {
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            height: calc(100vh - 140px);
+            max-height: calc(100vh - 140px);
+            overflow: hidden;
+        }
+        
+        .summarizers-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            min-height: 0;
+        }
+        
+        .summarizer-card {
+            background: #161B22;
+            border: 1px solid #30363D;
+            border-radius: 6px;
+            padding: 10px;
+            transition: border-color 0.2s ease;
+            flex-shrink: 0;
+        }
+        
+        .summarizer-card:hover {
+            border-color: #58A6FF;
+        }
+        
+        .summarizer-card.active {
+            border-color: #58A6FF;
+            box-shadow: 0 0 0 1px #58A6FF;
+        }
+        
+        .summarizer-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        
+        .summarizer-name {
+            font-size: 14px;
+            font-weight: bold;
+            color: #E6EDF3;
+            text-transform: capitalize;
+        }
+        
+        .summarizer-status {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: medium;
+            text-transform: uppercase;
+        }
+        
+        .status-active {
+            background: #3FB950;
+            color: #0D1117;
+        }
+        
+        .status-streaming {
+            background: #58A6FF;
+            color: #0D1117;
+        }
+        
+        .status-inactive {
+            background: #30363D;
+            color: #8B949E;
+        }
+        
+        .summarizer-output {
+            background: #0D1117;
+            padding: 8px;
+            border-radius: 4px;
+            border: 1px solid #30363D;
+            min-height: 60px;
+            font-family: 'Roboto', system-ui, sans-serif;
+            font-size: 12px;
+            line-height: 1.4;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            color: #E6EDF3;
+        }
+        
+        .summarizer-timestamp {
+            margin-top: 6px;
+            font-size: 10px;
+            color: #8B949E;
+            text-align: right;
+        }
+        
+        /* Chat Interface Styles */
+        .chat-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            min-height: 0;
+        }
+        
+        .chat-header {
+            padding: 8px 0;
+            border-bottom: 1px solid #30363D;
+            margin-bottom: 8px;
+            flex-shrink: 0;
+        }
+        
+        .chat-header h3 {
+            margin: 0;
+            font-size: 14px;
+            color: #E6EDF3;
+        }
+        
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 8px 0;
+            margin-bottom: 8px;
+            min-height: 0;
+            max-height: 100%;
+        }
+        
+        .message {
+            margin-bottom: 12px;
+            padding: 8px 12px;
+            border-radius: 6px;
+            max-width: 80%;
+        }
+        
+        .message.user {
+            background: #58A6FF;
+            color: #0D1117;
+            margin-left: auto;
+        }
+        
+        .message.assistant {
+            background: #161B22;
+            color: #E6EDF3;
+            border: 1px solid #30363D;
+        }
+        
+        .message-content {
+            font-size: 14px;
+            line-height: 1.4;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+        
+        .message-timestamp {
+            font-size: 11px;
+            color: #000000;
+            margin-top: 6px;
+        }
+        
+        .message.assistant .message-timestamp {
+            color: #E6EDF3;
+        }
+        
+        .chat-input-container {
+            display: flex;
+            gap: 8px;
+            padding-top: 8px;
+            border-top: 1px solid #30363D;
+            flex-shrink: 0;
+        }
+        
+        .chat-input {
+            flex: 1;
+            padding: 8px 12px;
+            border: 1px solid #30363D;
+            border-radius: 6px;
+            background: #0D1117;
+            color: #E6EDF3;
+            font-size: 14px;
+            resize: none;
+            min-height: 40px;
+            max-height: 120px;
+        }
+        
+        .chat-input:focus {
+            outline: none;
+            border-color: #58A6FF;
+        }
+        
+        .send-button {
+            background: #58A6FF;
+            color: #0D1117;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: medium;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+        
+        .send-button:hover {
+            background: #4A9EFF;
+        }
+        
+        .send-button:disabled {
+            background: #30363D;
+            color: #8B949E;
+            cursor: not-allowed;
+        }
+        
+        .no-output {
+            color: #8B949E;
+            font-style: italic;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .refresh-indicator {
+            background: #161B22;
+            color: #E6EDF3;
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-size: 11px;
+            border: 1px solid #30363D;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .gear-icon {
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+            color: #8B949E;
+            transition: color 0.2s ease;
+        }
+        
+        .gear-icon:hover {
+            color: #58A6FF;
+        }
+        
+        .controls-popup {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background: #161B22;
+            border: 1px solid #30363D;
+            border-radius: 8px;
+            padding: 16px;
+            min-width: 280px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+            z-index: 1001;
+            display: none;
+        }
+        
+        .controls-popup.show {
+            display: block;
+        }
+        
+        .controls-popup h3 {
+            margin: 0 0 12px 0;
+            font-size: 14px;
+            color: #E6EDF3;
+        }
+        
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.7; }
+            100% { opacity: 1; }
+        }
+        
+        .typing-text {
+            position: relative;
+        }
+        
+        .typing-text::after {
+            content: '...';
+            animation: dots 1.5s infinite;
+            color: #58A6FF;
+            font-weight: bold;
+        }
+        
+        @keyframes dots {
+            0%, 20% { content: '.'; }
+            40% { content: '..'; }
+            60%, 100% { content: '...'; }
+        }
+        
+        .footer {
+            text-align: center;
+            padding: 16px;
+            background: #161B22;
+            color: #8B949E;
+            font-size: 12px;
+            border-top: 1px solid #30363D;
+        }
+        
+        
+        .input-group {
+            margin-bottom: 16px;
+        }
+        
+        .input-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: medium;
+            color: #E6EDF3;
+            font-size: 14px;
+        }
+        
+        .input-group input {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #30363D;
+            border-radius: 6px;
+            font-size: 14px;
+            background: #0D1117;
+            color: #E6EDF3;
+            transition: border-color 0.2s ease;
+        }
+        
+        .input-group input:focus {
+            outline: none;
+            border-color: #58A6FF;
+        }
+        
+        .btn {
+            background: #58A6FF;
+            color: #0D1117;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: medium;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin-right: 8px;
+        }
+        
+        .btn:hover {
+            background: #4A9EFF;
+        }
+        
+        .text-wipe {
+            animation: wipe 0.8s ease-in-out;
+        }
+        
+        @keyframes wipe {
+            0% { 
+                background: linear-gradient(90deg, #4DD0E1 0%, transparent 0%);
+                background-size: 0% 100%;
+            }
+            100% { 
+                background: linear-gradient(90deg, #4DD0E1 0%, transparent 100%);
+                background-size: 100% 100%;
+            }
+        }
+        
+        
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-left">
+                <h1>Summarizer Whiteboard</h1>
+                <div class="status">
+                    Live Summarizer Outputs • Last Updated: <span id="lastUpdate">Loading...</span>
+                </div>
+            </div>
+            <div class="header-right">
+                <div class="refresh-indicator pulse">
+                    <span id="connectionStatus">Connected</span>
+                    <svg class="gear-icon" onclick="toggleControls()" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.22,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.22,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.68 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z"/>
+                    </svg>
+                </div>
+                <div class="controls-popup" id="controlsPopup">
+                    <h3>Settings</h3>
+                    <div class="input-group">
+                        <label for="chatId">Chat ID:</label>
+                        <input type="text" id="chatId" value="" placeholder="Enter OpenWebUI chat ID">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="refreshInterval">Refresh Interval (seconds):</label>
+                        <input type="number" id="refreshInterval" value="20" min="1" max="60" placeholder="Seconds between updates">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="maxThreads">Max Threads:</label>
+                        <input type="number" id="maxThreads" value="4" min="1" max="16" placeholder="Concurrent summarizer threads">
+                    </div>
+                    
+                    <button class="btn" onclick="updateSettings()">Update Settings</button>
+                    <button class="btn" onclick="triggerRefresh()">Trigger Refresh</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="main-layout">
+            <div class="left-pane">
+                <div class="summarizers-grid" id="summarizersGrid">
+                    <!-- Summarizer cards will be populated here -->
+                </div>
+            </div>
+            
+            <div class="right-pane">
+                <div class="chat-container">
+                    <div class="chat-header">
+                        <h3>Chat</h3>
+                    </div>
+                    
+                    <div class="chat-messages" id="chatMessages">
+                        <!-- Chat messages will be populated here -->
+                    </div>
+                    
+                    <div class="chat-input-container">
+                        <textarea class="chat-input" id="chatInput" placeholder="Type your message..." rows="1"></textarea>
+                        <button class="send-button" id="sendButton" onclick="sendMessage()">Send</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>Real-time Summarizer Monitoring</p>
+        </div>
+    </div>
+
+    <script>
+        let ws = null;
+        let reconnectAttempts = 0;
+        const maxReconnectAttempts = 5;
+        
+        // Update timestamp on load
+        document.getElementById('lastUpdate').textContent = new Date().toLocaleTimeString();
+        
+        function connectWebSocket() {
+            const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+            const wsUrl = `${protocol}//${window.location.host}/ws`;
+            
+            ws = new WebSocket(wsUrl);
+            
+            ws.onopen = function() {
+                console.log('WebSocket connected');
+                reconnectAttempts = 0;
+                updateConnectionStatus('🟢 Connected');
+            };
+            
+            ws.onmessage = function(event) {
+                try {
+                    // Split on newlines in case multiple JSON objects are concatenated
+                    const messages = event.data.trim().split('\n');
+                    messages.forEach(messageStr => {
+                        if (messageStr.trim()) {
+                            const data = JSON.parse(messageStr);
+                            handleSummarizerUpdate(data);
+                        }
+                    });
+                } catch (error) {
+                    console.error('WebSocket JSON parse error:', error);
+                    console.error('Raw message:', event.data);
+                }
+            };
+            
+            ws.onclose = function() {
+                console.log('WebSocket disconnected');
+                updateConnectionStatus('🔴 Disconnected');
+                
+                if (reconnectAttempts < maxReconnectAttempts) {
+                    reconnectAttempts++;
+                    setTimeout(connectWebSocket, 2000 * reconnectAttempts);
+                }
+            };
+            
+            ws.onerror = function(error) {
+                console.error('WebSocket error:', error);
+                updateConnectionStatus('❌ Error');
+            };
+        }
+        
+        function updateConnectionStatus(status) {
+            const statusElement = document.getElementById('connectionStatus');
+            statusElement.textContent = status;
+        }
+        
+        function handleSummarizerUpdate(data) {
+            if (data.type === 'summarizer_result') {
+                updateSummarizerCard(data.summarizer_id, data.content, 'completed');
+            } else if (data.type === 'summarizer_processing') {
+                // Don't show anything during processing - just wait for streaming
+            } else if (data.type === 'summarizer_streaming') {
+                updateSummarizerCard(data.summarizer_id, data.content, 'streaming');
+            } else if (data.type === 'chat_streaming') {
+                handleChatStreaming(data.content);
+            }
+            
+            // Update timestamp
+            document.getElementById('lastUpdate').textContent = new Date().toLocaleTimeString();
+        }
+        
+        function updateSummarizerCard(summarizerId, content, status) {
+            let card = document.querySelector(`[data-summarizer-id="${summarizerId}"]`);
+            if (!card) {
+                // Create new card if it doesn't exist
+                card = createSummarizerCard(summarizerId);
+                document.getElementById('summarizersGrid').appendChild(card);
+            }
+            
+            const outputElement = card.querySelector('.summarizer-output');
+            const statusElement = card.querySelector('.summarizer-status');
+            const timestampElement = card.querySelector('.summarizer-timestamp');
+            
+            if (status === 'streaming') {
+                // Show text typing in real-time
+                typeText(outputElement, content);
+                statusElement.textContent = 'STREAMING';
+                statusElement.className = 'summarizer-status status-streaming';
+            } else {
+                // Completed - show final text
+                outputElement.textContent = content;
+                outputElement.classList.remove('typing-text');
+                statusElement.textContent = 'ACTIVE';
+                statusElement.className = 'summarizer-status status-active';
+            }
+            
+            timestampElement.textContent = `Last updated: ${new Date().toLocaleTimeString()}`;
+        }
+        
+        function typeText(element, text) {
+            // Clear existing content and typing cursor
+            element.innerHTML = '';
+            element.classList.add('typing-text');
+            
+            let i = 0;
+            const typeInterval = setInterval(() => {
+                if (i < text.length) {
+                    element.textContent = text.substring(0, i + 1);
+                    i++;
+                } else {
+                    clearInterval(typeInterval);
+                    // Keep the blinking cursor for a moment, then remove it
+                    setTimeout(() => {
+                        element.classList.remove('typing-text');
+                    }, 1000);
+                }
+            }, 30); // 30ms per character for smooth typing
+        }
+        
+        function createSummarizerCard(summarizerId) {
+            const card = document.createElement('div');
+            card.className = 'summarizer-card';
+            card.setAttribute('data-summarizer-id', summarizerId);
+            
+            card.innerHTML = `
+                <div class="summarizer-header">
+                    <div class="summarizer-name">${summarizerId}</div>
+                    <div class="summarizer-status status-active">ACTIVE</div>
+                </div>
+                <div class="summarizer-output">No output yet</div>
+                <div class="summarizer-timestamp">Last updated: Never</div>
+            `;
+            
+            return card;
+        }
+        
+        // Initialize summarizer cards on page load
+        function initializeSummarizerCards() {
+            // Create initial cards for known summarizers
+            const knownSummarizers = ['summarizer', 'main_point', 'secret_number'];
+            knownSummarizers.forEach(summarizerId => {
+                updateSummarizerCard(summarizerId, 'No output yet', 'inactive');
+            });
+        }
+        
+        // Controls popup functionality
+        function toggleControls() {
+            console.log('Gear icon clicked!');
+            const popup = document.getElementById('controlsPopup');
+            console.log('Popup element:', popup);
+            if (popup) {
+                popup.classList.toggle('show');
+                console.log('Popup classes after toggle:', popup.className);
+            } else {
+                console.error('Controls popup element not found!');
+            }
+        }
+        
+        // Close popup when clicking outside
+        document.addEventListener('click', function(event) {
+            const popup = document.getElementById('controlsPopup');
+            const gearIcon = document.querySelector('.gear-icon');
+            
+            if (!popup.contains(event.target) && !gearIcon.contains(event.target)) {
+                popup.classList.remove('show');
+            }
+        });
+        
+        // Chat functionality
+        let chatMessages = [];
+        let streamingMessage = null;
+        
+        function loadChatHistory() {
+            const chatId = document.getElementById('chatId').value;
+            if (!chatId) {
+                console.log('No chat ID found, using default');
+                return;
+            }
+            
+            console.log('Loading chat history for:', chatId);
+            fetch(`/chat/${chatId}/messages`)
+                .then(response => {
+                    console.log('Chat history response:', response.status);
+                    return response.json();
+                })
+                .then(data => {
+                    console.log('Chat messages received:', data);
+                    chatMessages = data.messages || [];
+                    renderChatMessages();
+                })
+                .catch(error => {
+                    console.error('Error loading chat history:', error);
+                });
+        }
+        
+        function handleChatStreaming(content) {
+            console.log('🔍 DEBUG: Chat streaming received:', content);
+            console.log('🔍 DEBUG: Current streaming message:', streamingMessage);
+            
+            if (!streamingMessage) {
+                // Create new streaming message
+                streamingMessage = {
+                    role: 'assistant',
+                    content: '',
+                    timestamp: Date.now() / 1000,
+                    streaming: true
+                };
+                chatMessages.push(streamingMessage);
+                console.log('🔍 DEBUG: Created new streaming message');
+            }
+            
+            // Update the streaming message content
+            streamingMessage.content = content;
+            console.log('🔍 DEBUG: Updated streaming content, length:', content.length);
+            
+            // Re-render messages to show streaming content
+            renderChatMessages();
+        }
+        
+        function renderChatMessages() {
+            const container = document.getElementById('chatMessages');
+            container.innerHTML = '';
+            
+            console.log('Rendering chat messages:', chatMessages);
+            
+            if (chatMessages.length === 0) {
+                const noMessagesDiv = document.createElement('div');
+                noMessagesDiv.className = 'message assistant';
+                noMessagesDiv.innerHTML = '<div class="message-content">No messages yet. Start a conversation!</div>';
+                container.appendChild(noMessagesDiv);
+                return;
+            }
+            
+            chatMessages.forEach(message => {
+                console.log('Rendering message:', message);
+                const messageDiv = document.createElement('div');
+                messageDiv.className = `message ${message.role}`;
+                
+                const contentDiv = document.createElement('div');
+                contentDiv.className = 'message-content';
+                
+                       if (message.streaming) {
+                           // Show streaming content with animated dots
+                           contentDiv.innerHTML = message.content + '<span class="typing-text"></span>';
+                       } else {
+                           contentDiv.textContent = message.content;
+                       }
+                
+                const timestampDiv = document.createElement('div');
+                timestampDiv.className = 'message-timestamp';
+                
+                // Ensure timestamp exists, use current time if not
+                const timestamp = message.timestamp || (Date.now() / 1000);
+                const timeString = new Date(timestamp * 1000).toLocaleTimeString();
+                console.log('Timestamp for message:', timestamp, '->', timeString);
+                timestampDiv.textContent = timeString;
+                
+                messageDiv.appendChild(contentDiv);
+                messageDiv.appendChild(timestampDiv);
+                container.appendChild(messageDiv);
+            });
+            
+            // Scroll to bottom
+            container.scrollTop = container.scrollHeight;
+        }
+        
+        function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            if (!message) return;
+            
+            const sendButton = document.getElementById('sendButton');
+            sendButton.disabled = true;
+            sendButton.textContent = 'Sending...';
+            
+            const chatId = document.getElementById('chatId').value;
+            
+            // Add user message immediately with current timestamp
+            const userMessage = {
+                role: 'user',
+                content: message,
+                timestamp: Date.now() / 1000
+            };
+            chatMessages.push(userMessage);
+            
+            // Create assistant message bubble immediately (empty, will be populated via streaming)
+            streamingMessage = {
+                role: 'assistant',
+                content: '',
+                timestamp: Date.now() / 1000,
+                streaming: true
+            };
+            chatMessages.push(streamingMessage);
+            renderChatMessages();
+            
+            // Clear input
+            input.value = '';
+            
+            // Send to server
+            fetch(`/chat/${chatId}/send`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ message: message })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.response) {
+                    // Mark streaming message as complete
+                    if (streamingMessage) {
+                        streamingMessage.streaming = false;
+                        streamingMessage.content = data.response;
+                        streamingMessage = null; // Reset for next message
+                    }
+                    renderChatMessages();
+                }
+            })
+            .catch(error => {
+                console.error('Error sending message:', error);
+                // Reset streaming state on error
+                if (streamingMessage) {
+                    streamingMessage.streaming = false;
+                    streamingMessage.content = 'Error: Failed to send message';
+                    streamingMessage = null;
+                }
+                renderChatMessages();
+            })
+            .finally(() => {
+                sendButton.disabled = false;
+                sendButton.textContent = 'Send';
+            });
+        }
+        
+        // Handle Enter key in chat input
+        function setupChatInput() {
+            const chatInput = document.getElementById('chatInput');
+            if (!chatInput) return;
+            
+            chatInput.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    sendMessage();
+                }
+            });
+            
+            // Auto-resize textarea
+            chatInput.addEventListener('input', function() {
+                this.style.height = 'auto';
+                this.style.height = Math.min(this.scrollHeight, 120) + 'px';
+            });
+        }
+        
+        // Control functions
+        function updateSettings() {
+            const chatId = document.getElementById('chatId').value;
+            const refreshInterval = document.getElementById('refreshInterval').value;
+            const maxThreads = document.getElementById('maxThreads').value;
+            
+            // Send settings to server via WebSocket
+            if (ws && ws.readyState === WebSocket.OPEN) {
+                ws.send(JSON.stringify({
+                    type: 'update_settings',
+                    chat_id: chatId,
+                    refresh_interval: parseInt(refreshInterval),
+                    max_threads: parseInt(maxThreads)
+                }));
+            }
+            
+            alert('Settings updated! Server will restart with new configuration.');
+        }
+        
+        function triggerRefresh() {
+            // Trigger immediate refresh via WebSocket
+            if (ws && ws.readyState === WebSocket.OPEN) {
+                ws.send(JSON.stringify({
+                    type: 'trigger_refresh'
+                }));
+            }
+        }
+        
+        // Load server configuration on startup
+        async function loadServerConfig() {
+            try {
+                const response = await fetch('/config');
+                const config = await response.json();
+                
+                // Update the chat ID input with the server's current chat ID
+                const chatIdInput = document.getElementById('chatId');
+                if (chatIdInput && config.chat_id) {
+                    chatIdInput.value = config.chat_id;
+                    console.log('Loaded chat ID from server:', config.chat_id);
+                }
+                
+                // Update other settings if needed
+                const maxThreadsInput = document.getElementById('maxThreads');
+                if (maxThreadsInput && config.max_threads) {
+                    maxThreadsInput.value = config.max_threads;
+                }
+                
+                const refreshIntervalInput = document.getElementById('refreshInterval');
+                if (refreshIntervalInput && config.refresh_interval) {
+                    refreshIntervalInput.value = config.refresh_interval;
+                }
+                
+                return config;
+            } catch (error) {
+                console.error('Error loading server config:', error);
+                return null;
+            }
+        }
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', async function() {
+            initializeSummarizerCards();
+            setupChatInput();
+            
+            // Load server configuration first
+            const config = await loadServerConfig();
+            
+            // Wait a bit for the chat ID input to be available, then load chat history
+            setTimeout(() => {
+                loadChatHistory();
+            }, 100);
+            
+            // Connect to WebSocket
+            connectWebSocket();
+        });
+    </script>
+</body>
+</html>
+

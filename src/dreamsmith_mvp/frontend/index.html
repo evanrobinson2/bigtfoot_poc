@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agent Monitor</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .status {
+            padding: 10px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+        .connected { background-color: #d4edda; color: #155724; }
+        .disconnected { background-color: #f8d7da; color: #721c24; }
+        .agent-card {
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            background-color: #f9f9f9;
+        }
+        .agent-header {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        .agent-response {
+            background-color: white;
+            padding: 10px;
+            border-radius: 4px;
+            border-left: 4px solid #007bff;
+            margin-bottom: 10px;
+        }
+        .timestamp {
+            font-size: 0.8em;
+            color: #666;
+        }
+        .controls {
+            margin-bottom: 20px;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-right: 10px;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        .log {
+            background-color: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 4px;
+            padding: 15px;
+            max-height: 300px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🤖 Agent Monitor</h1>
+            <p>Real-time monitoring of AI agents</p>
+        </div>
+        
+        <div id="status" class="status disconnected">
+            Disconnected
+        </div>
+        
+        <div class="controls">
+            <button onclick="connect()">Connect</button>
+            <button onclick="disconnect()">Disconnect</button>
+            <button onclick="triggerAgents()">Trigger Agents</button>
+            <button onclick="clearLog()">Clear Log</button>
+        </div>
+        
+        <div id="agents"></div>
+        
+        <h3>Activity Log</h3>
+        <div id="log" class="log"></div>
+    </div>
+
+    <script>
+        let ws = null;
+        let agents = {};
+        
+        function connect() {
+            if (ws) {
+                ws.close();
+            }
+            
+            ws = new WebSocket('ws://localhost:8003/ws');
+            
+            ws.onopen = function() {
+                updateStatus('Connected', 'connected');
+                log('Connected to server');
+            };
+            
+            ws.onmessage = function(event) {
+                const data = JSON.parse(event.data);
+                handleMessage(data);
+            };
+            
+            ws.onclose = function() {
+                updateStatus('Disconnected', 'disconnected');
+                log('Disconnected from server');
+            };
+            
+            ws.onerror = function(error) {
+                log('WebSocket error: ' + error);
+            };
+        }
+        
+        function disconnect() {
+            if (ws) {
+                ws.close();
+                ws = null;
+            }
+        }
+        
+        function handleMessage(data) {
+            if (data.type === 'agent_result') {
+                updateAgent(data.agent_id, data.content, data.timestamp);
+                log(`Agent ${data.agent_id}: ${data.content.substring(0, 100)}...`);
+            } else if (data.type === 'agent_error') {
+                log(`Agent ${data.agent_id} error: ${data.error}`);
+            }
+        }
+        
+        function updateAgent(agentId, content, timestamp) {
+            if (!agents[agentId]) {
+                agents[agentId] = [];
+            }
+            
+            agents[agentId].unshift({
+                content: content,
+                timestamp: new Date(timestamp * 1000).toLocaleTimeString()
+            });
+            
+            // Keep only last 5 responses per agent
+            if (agents[agentId].length > 5) {
+                agents[agentId] = agents[agentId].slice(0, 5);
+            }
+            
+            renderAgents();
+        }
+        
+        function renderAgents() {
+            const container = document.getElementById('agents');
+            container.innerHTML = '';
+            
+            for (const [agentId, responses] of Object.entries(agents)) {
+                const agentCard = document.createElement('div');
+                agentCard.className = 'agent-card';
+                
+                let html = `<div class="agent-header">🤖 ${agentId}</div>`;
+                
+                responses.forEach(response => {
+                    html += `
+                        <div class="agent-response">
+                            <div>${response.content}</div>
+                            <div class="timestamp">${response.timestamp}</div>
+                        </div>
+                    `;
+                });
+                
+                agentCard.innerHTML = html;
+                container.appendChild(agentCard);
+            }
+        }
+        
+        function updateStatus(text, className) {
+            const status = document.getElementById('status');
+            status.textContent = text;
+            status.className = `status ${className}`;
+        }
+        
+        function log(message) {
+            const logElement = document.getElementById('log');
+            const timestamp = new Date().toLocaleTimeString();
+            logElement.innerHTML += `<div>[${timestamp}] ${message}</div>`;
+            logElement.scrollTop = logElement.scrollHeight;
+        }
+        
+        function clearLog() {
+            document.getElementById('log').innerHTML = '';
+        }
+        
+        async function triggerAgents() {
+            try {
+                const response = await fetch('http://localhost:8003/agents/trigger', {
+                    method: 'POST'
+                });
+                const result = await response.json();
+                log('Triggered agents: ' + result.message);
+            } catch (error) {
+                log('Error triggering agents: ' + error);
+            }
+        }
+        
+        // Auto-connect on page load
+        window.onload = function() {
+            connect();
+        };
+    </script>
+</body>
+</html>
+
+
