@@ -1,0 +1,15 @@
+[
+  {
+    "id": "Dy8e-QGJfgrg3BL5dg4nHw",
+    "email": "admin@dreamsmith.ai",
+    "password_hash": "65c90971ca05462cf9cd39b0b3a53eba4ca7e2005ec7dfc4a1a0546de77d9b65:e79b00641598d35f2d7a12a7b735f00f",
+    "name": "System Administrator",
+    "organization_id": "zGps7pAAHZZ42NTYQGoQ-g",
+    "role": "admin",
+    "subscription_tier": "enterprise",
+    "created_at": 1758675469.11267,
+    "last_login": null,
+    "is_active": true,
+    "metadata": {}
+  }
+]

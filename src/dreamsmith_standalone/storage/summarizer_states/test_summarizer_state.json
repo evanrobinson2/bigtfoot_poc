@@ -1,0 +1,17 @@
+{
+  "summarizer_id": "test_summarizer",
+  "display_name": "Test Summarizer",
+  "output": "Test output",
+  "timestamp": "Test timestamp",
+  "status": "active",
+  "saved_at": "2025-09-23T20:59:55.382913",
+  "config": {
+    "enabled": true,
+    "system_prompt": "Test prompt",
+    "model": "llama3.2:latest",
+    "schedule_seconds": 20,
+    "max_tokens": 200,
+    "temperature": 0.7,
+    "inject_output": true
+  }
+}

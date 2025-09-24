@@ -217,7 +217,8 @@ async def list_conversations():
 async def create_conversation(request: ConversationRequest):
     """Create a new conversation"""
     try:
-        conversation = conversation_manager.create_conversation(request.title)
+        conversation_id = conversation_manager.create_conversation(request.title)
+        conversation = conversation_manager.get_conversation(conversation_id)
         return {
             "id": conversation.id,
             "title": conversation.title,

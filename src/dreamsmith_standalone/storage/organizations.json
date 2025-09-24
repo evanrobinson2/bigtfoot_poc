@@ -1,0 +1,14 @@
+[
+  {
+    "id": "zGps7pAAHZZ42NTYQGoQ-g",
+    "name": "Default Organization",
+    "domain": null,
+    "subscription_tier": "enterprise",
+    "max_users": -1,
+    "max_conversations": -1,
+    "max_summarizers": -1,
+    "created_at": 1758675469.112659,
+    "owner_id": "Dy8e-QGJfgrg3BL5dg4nHw",
+    "settings": {}
+  }
+]

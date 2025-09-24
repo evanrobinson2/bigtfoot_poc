@@ -1,0 +1,17 @@
+{
+  "summarizer_id": "last_exchanges_summarizer",
+  "display_name": "Last Exchanges Summarizer",
+  "output": "",
+  "timestamp": "Last updated: 08:59:55 PM",
+  "status": "active",
+  "saved_at": "2025-09-23T20:59:55.385628",
+  "config": {
+    "enabled": true,
+    "system_prompt": "You are a helpful assistant focused on summarizing the last few exchanges in a conversation. Analyze the most recent messages in the conversation transcript and provide a concise summary of what was just discussed. Focus on the key points, decisions made, or topics covered in the recent back-and-forth. Keep your summary to 2-3 sentences maximum. Start your response with 'Recent discussion: '",
+    "model": "llama3.2:latest",
+    "schedule_seconds": 20,
+    "max_tokens": 200,
+    "temperature": 0.5,
+    "inject_output": true
+  }
+}

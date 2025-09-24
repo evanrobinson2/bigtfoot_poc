@@ -136,10 +136,28 @@ class ConversationManager:
         except Exception as e:
             logger.error(f"Failed to load conversations: {e}")
     
+    def load_conversations(self):
+        """Load conversations from disk (public method for testing)"""
+        self._load_conversations()
+    
+    def save_conversation_manually(self, conversation_id: str):
+        """Manually save a conversation to disk (for testing)"""
+        conversation = self.conversations.get(conversation_id)
+        if conversation:
+            file_path = self.storage_dir / f"{conversation_id}.json"
+            with open(file_path, 'w') as f:
+                json.dump(conversation.to_dict(), f, indent=2)
+            logger.info(f"Manually saved conversation {conversation_id}")
+    
     def _start_auto_save(self):
         """Start auto-save task"""
         if self.auto_save_interval > 0:
-            self._auto_save_task = asyncio.create_task(self._auto_save_loop())
+            try:
+                self._auto_save_task = asyncio.create_task(self._auto_save_loop())
+            except RuntimeError:
+                # No event loop running, skip auto-save for now
+                logger.warning("No event loop running, auto-save disabled")
+                self._auto_save_task = None
     
     async def _auto_save_loop(self):
         """Auto-save loop"""
@@ -186,7 +204,7 @@ class ConversationManager:
             self.current_conversation_id = conversation_id
         
         logger.info(f"Created new conversation: {conversation_id} ({title})")
-        return conversation
+        return conversation_id
     
     def get_conversation(self, conversation_id: str) -> Optional[Conversation]:
         """Get a conversation by ID"""
