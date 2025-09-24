@@ -1,0 +1,1956 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dreamsmith Standalone</title>
+    <style>
+        body {
+            font-family: 'Roboto', system-ui, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: #0D1117;
+            min-height: 100vh;
+            color: #E6EDF3;
+            position: relative;
+        }
+        
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(#161B22 1px, transparent 1px),
+                linear-gradient(90deg, #161B22 1px, transparent 1px);
+            background-size: 20px 20px;
+            opacity: 0.3;
+            z-index: -1;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: #161B22;
+            border: 1px solid #30363D;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        .header {
+            background: #161B22;
+            color: #E6EDF3;
+            padding: 12px 24px;
+            border-bottom: 1px solid #30363D;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .header-left {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        
+        .header h1 {
+            margin: 0;
+            font-size: 16px;
+            font-weight: bold;
+            color: #E6EDF3;
+        }
+        
+        .status {
+            font-size: 11px;
+            color: #8B949E;
+        }
+        
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            position: relative;
+        }
+        
+        .main-layout {
+            display: grid;
+            grid-template-columns: 35% 65%;
+            gap: 0;
+            height: calc(100vh - 140px);
+            align-items: stretch;
+        }
+        
+        .left-pane {
+            border-right: 1px solid #30363D;
+            padding: 16px;
+            overflow-y: auto;
+            height: calc(100vh - 140px);
+            max-height: calc(100vh - 140px);
+        }
+        
+        .right-pane {
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            height: calc(100vh - 140px);
+            max-height: calc(100vh - 140px);
+            overflow: hidden;
+        }
+        
+        .summarizers-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            min-height: 0;
+        }
+        
+        .summarizer-card {
+            background: #161B22;
+            border: 1px solid #30363D;
+            border-radius: 6px;
+            padding: 10px;
+            transition: border-color 0.2s ease;
+            flex-shrink: 0;
+        }
+        
+        .summarizer-card:hover {
+            border-color: #58A6FF;
+        }
+        
+        .summarizer-card.active {
+            border-color: #58A6FF;
+            box-shadow: 0 0 0 1px #58A6FF;
+        }
+        
+        .summarizer-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        
+        .summarizer-actions {
+            display: flex;
+            gap: 6px;
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+        
+        .summarizer-card:hover .summarizer-actions {
+            opacity: 1;
+        }
+        
+        .summarizer-action {
+            width: 20px;
+            height: 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            transition: all 0.2s ease;
+        }
+        
+        .summarizer-action.edit {
+            background: #58A6FF;
+            color: #0D1117;
+        }
+        
+        .summarizer-action.edit:hover {
+            background: #4A9EFF;
+        }
+        
+        .summarizer-action.delete {
+            background: #F85149;
+            color: #FFFFFF;
+        }
+        
+        .summarizer-action.delete:hover {
+            background: #E74C3C;
+        }
+        
+        .summarizer-action.save {
+            background: #3FB950;
+            color: #0D1117;
+        }
+        
+        .summarizer-action.save:hover {
+            background: #2EA043;
+        }
+        
+        .summarizer-name {
+            font-size: 14px;
+            font-weight: bold;
+            color: #E6EDF3;
+            text-transform: capitalize;
+        }
+        
+        .summarizer-status {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: medium;
+            text-transform: uppercase;
+        }
+        
+        .status-active {
+            background: #3FB950;
+            color: #0D1117;
+        }
+        
+        .status-streaming {
+            background: #58A6FF;
+            color: #0D1117;
+        }
+        
+        .status-inactive {
+            background: #30363D;
+            color: #8B949E;
+        }
+        
+        .summarizer-output {
+            background: #0D1117;
+            padding: 8px;
+            border-radius: 4px;
+            border: 1px solid #30363D;
+            min-height: 60px;
+            max-height: 200px;
+            overflow-y: auto;
+            font-family: 'Roboto', system-ui, sans-serif;
+            font-size: 12px;
+            line-height: 1.4;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            color: #E6EDF3;
+        }
+        
+        .summarizer-timestamp {
+            margin-top: 6px;
+            font-size: 10px;
+            color: #8B949E;
+            text-align: right;
+        }
+        
+        /* Chat Interface Styles */
+        .chat-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            min-height: 0;
+        }
+        
+        .chat-header {
+            padding: 8px 0;
+            border-bottom: 1px solid #30363D;
+            margin-bottom: 8px;
+            flex-shrink: 0;
+        }
+        
+        .chat-header h3 {
+            margin: 0;
+            font-size: 14px;
+            color: #E6EDF3;
+        }
+        
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 8px 0;
+            margin-bottom: 8px;
+            min-height: 0;
+            max-height: 100%;
+        }
+        
+        .message {
+            margin-bottom: 12px;
+            padding: 8px 12px;
+            border-radius: 6px;
+            max-width: 80%;
+        }
+        
+        .message.user {
+            background: #58A6FF;
+            color: #0D1117;
+            margin-left: auto;
+        }
+        
+        .message.assistant {
+            background: #161B22;
+            color: #E6EDF3;
+            border: 1px solid #30363D;
+        }
+        
+        .message-content {
+            font-size: 14px;
+            line-height: 1.4;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+        
+        .message-timestamp {
+            font-size: 11px;
+            color: #000000;
+            margin-top: 6px;
+        }
+        
+        .message.assistant .message-timestamp {
+            color: #E6EDF3;
+        }
+        
+        .message-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+        }
+        
+        .message-role {
+            font-size: 12px;
+            font-weight: bold;
+            opacity: 0.8;
+        }
+        
+        .message-actions {
+            display: flex;
+            gap: 8px;
+            opacity: 0.6;
+        }
+        
+        .message-action {
+            cursor: pointer;
+            padding: 2px 4px;
+            border-radius: 3px;
+            transition: all 0.2s ease;
+            font-size: 12px;
+        }
+        
+        .message-action:hover {
+            opacity: 1;
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        .system-prompt-popup {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: #161B22;
+            border: 1px solid #30363D;
+            border-radius: 8px;
+            padding: 20px;
+            max-width: 600px;
+            max-height: 400px;
+            overflow-y: auto;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+            z-index: 1002;
+            display: none;
+        }
+        
+        .system-prompt-popup.show {
+            display: block;
+        }
+        
+        .system-prompt-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #30363D;
+        }
+        
+        .system-prompt-title {
+            font-size: 16px;
+            font-weight: bold;
+            color: #E6EDF3;
+        }
+        
+        .system-prompt-close {
+            background: none;
+            border: none;
+            color: #8B949E;
+            cursor: pointer;
+            font-size: 18px;
+            padding: 0;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .system-prompt-close:hover {
+            color: #E6EDF3;
+        }
+        
+        .system-prompt-content {
+            background: #0D1117;
+            padding: 15px;
+            border-radius: 6px;
+            border: 1px solid #30363D;
+            font-family: 'Roboto', system-ui, sans-serif;
+            font-size: 13px;
+            line-height: 1.5;
+            color: #E6EDF3;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+        
+        /* Summary Manager Dialog Styles */
+        .summary-manager-popup {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 2000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .summary-manager-popup.show {
+            display: flex;
+        }
+        
+        .summary-manager-dialog {
+            background: #161B22;
+            border: 1px solid #30363D;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+        }
+        
+        .summary-manager-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid #30363D;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .summary-manager-title {
+            font-size: 16px;
+            font-weight: bold;
+            color: #E6EDF3;
+        }
+        
+        .summary-manager-close {
+            background: none;
+            border: none;
+            color: #8B949E;
+            font-size: 20px;
+            cursor: pointer;
+            padding: 4px;
+            border-radius: 4px;
+            transition: all 0.2s ease;
+        }
+        
+        .summary-manager-close:hover {
+            background: #30363D;
+            color: #E6EDF3;
+        }
+        
+        .summary-manager-content {
+            padding: 20px;
+        }
+        
+        .form-group {
+            margin-bottom: 16px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: medium;
+            color: #E6EDF3;
+            font-size: 14px;
+        }
+        
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #30363D;
+            border-radius: 6px;
+            font-size: 14px;
+            background: #0D1117;
+            color: #E6EDF3;
+            transition: border-color 0.2s ease;
+            box-sizing: border-box;
+        }
+        
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #58A6FF;
+        }
+        
+        .form-group textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+        
+        .form-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+            margin-top: 20px;
+            padding-top: 16px;
+            border-top: 1px solid #30363D;
+        }
+        
+        .btn-primary {
+            background: #58A6FF;
+            color: #0D1117;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: medium;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+        
+        .btn-primary:hover {
+            background: #4A9EFF;
+        }
+        
+        .btn-secondary {
+            background: #30363D;
+            color: #E6EDF3;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: medium;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+        
+        .btn-secondary:hover {
+            background: #404040;
+        }
+        
+        .btn-danger {
+            background: #F85149;
+            color: #FFFFFF;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: medium;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+        
+        .btn-danger:hover {
+            background: #E74C3C;
+        }
+        
+        .add-summarizer-btn {
+            background: #3FB950;
+            color: #0D1117;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: medium;
+            cursor: pointer;
+            transition: background 0.2s ease;
+            margin-bottom: 16px;
+        }
+        
+        .add-summarizer-btn:hover {
+            background: #2EA043;
+        }
+        
+        .load-summarizer-btn {
+            background: #58A6FF;
+            color: #0D1117;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: medium;
+            cursor: pointer;
+            transition: background 0.2s ease;
+            margin-bottom: 16px;
+            margin-left: 8px;
+        }
+        
+        .load-summarizer-btn:hover {
+            background: #4A9EFF;
+        }
+        
+        .save-all-btn {
+            background: #F59E0B;
+            color: #0D1117;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: medium;
+            cursor: pointer;
+            transition: background 0.2s ease;
+            margin-bottom: 16px;
+            margin-left: 8px;
+        }
+        
+        .save-all-btn:hover {
+            background: #D97706;
+        }
+        
+        .save-all-btn:disabled {
+            background: #30363D;
+            color: #8B949E;
+            cursor: not-allowed;
+        }
+        
+        .popup-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1001;
+            display: none;
+        }
+        
+        .popup-overlay.show {
+            display: block;
+        }
+        
+        .chat-input-container {
+            display: flex;
+            gap: 8px;
+            padding-top: 8px;
+            border-top: 1px solid #30363D;
+            flex-shrink: 0;
+        }
+        
+        .chat-input {
+            flex: 1;
+            padding: 8px 12px;
+            border: 1px solid #30363D;
+            border-radius: 6px;
+            background: #0D1117;
+            color: #E6EDF3;
+            font-size: 14px;
+            resize: none;
+            min-height: 40px;
+            max-height: 120px;
+        }
+        
+        .chat-input:focus {
+            outline: none;
+            border-color: #58A6FF;
+        }
+        
+        .send-button {
+            background: #58A6FF;
+            color: #0D1117;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: medium;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+        
+        .send-button:hover {
+            background: #4A9EFF;
+        }
+        
+        .send-button:disabled {
+            background: #30363D;
+            color: #8B949E;
+            cursor: not-allowed;
+        }
+        
+        .no-output {
+            color: #8B949E;
+            font-style: italic;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .refresh-indicator {
+            background: #161B22;
+            color: #E6EDF3;
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-size: 11px;
+            border: 1px solid #30363D;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .gear-icon {
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+            color: #8B949E;
+            transition: color 0.2s ease;
+        }
+        
+        .gear-icon:hover {
+            color: #58A6FF;
+        }
+        
+        .controls-popup {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background: #161B22;
+            border: 1px solid #30363D;
+            border-radius: 8px;
+            padding: 16px;
+            min-width: 280px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+            z-index: 1001;
+            display: none;
+        }
+        
+        .controls-popup.show {
+            display: block;
+        }
+        
+        .controls-popup h3 {
+            margin: 0 0 12px 0;
+            font-size: 14px;
+            color: #E6EDF3;
+        }
+        
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.7; }
+            100% { opacity: 1; }
+        }
+        
+        
+        .footer {
+            text-align: center;
+            padding: 16px;
+            background: #161B22;
+            color: #8B949E;
+            font-size: 12px;
+            border-top: 1px solid #30363D;
+        }
+        
+        .input-group {
+            margin-bottom: 16px;
+        }
+        
+        .input-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: medium;
+            color: #E6EDF3;
+            font-size: 14px;
+        }
+        
+        .input-group input {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #30363D;
+            border-radius: 6px;
+            font-size: 14px;
+            background: #0D1117;
+            color: #E6EDF3;
+            transition: border-color 0.2s ease;
+        }
+        
+        .input-group input:focus {
+            outline: none;
+            border-color: #58A6FF;
+        }
+        
+        .btn {
+            background: #58A6FF;
+            color: #0D1117;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: medium;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin-right: 8px;
+        }
+        
+        .btn:hover {
+            background: #4A9EFF;
+        }
+        
+        .text-wipe {
+            animation: wipe 0.8s ease-in-out;
+        }
+        
+        @keyframes wipe {
+            0% { 
+                background: linear-gradient(90deg, #4DD0E1 0%, transparent 0%);
+                background-size: 0% 100%;
+            }
+            100% { 
+                background: linear-gradient(90deg, #4DD0E1 0%, transparent 100%);
+                background-size: 100% 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-left">
+                <h1>Dreamsmith Standalone</h1>
+                <div class="status">
+                    Live Summarizer Outputs • Last Updated: <span id="lastUpdate">Loading...</span>
+                </div>
+            </div>
+            <div class="header-right">
+                <button class="add-summarizer-btn" onclick="showSummaryManager()">+ Add Summarizer</button>
+                <button class="save-all-btn" onclick="saveAllSummarizers()">💾 Save All</button>
+                <button class="load-summarizer-btn" onclick="showLoadDialog()">📁 Load from Disk</button>
+                <div class="refresh-indicator pulse">
+                    <span id="connectionStatus">Connected</span>
+                    <svg class="gear-icon" onclick="toggleControls()" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.22,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.22,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.68 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z"/>
+                    </svg>
+                </div>
+                <div class="controls-popup" id="controlsPopup">
+                    <h3>Settings</h3>
+                    <div class="input-group">
+                        <label for="refreshInterval">Refresh Interval (seconds):</label>
+                        <input type="number" id="refreshInterval" value="5" min="1" max="60" placeholder="Seconds between updates">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="maxThreads">Max Threads:</label>
+                        <input type="number" id="maxThreads" value="4" min="1" max="16" placeholder="Concurrent summarizer threads">
+                    </div>
+                    
+                    <button class="btn" onclick="updateSettings()">Update Settings</button>
+                    <button class="btn" onclick="triggerRefresh()">Trigger Refresh</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="main-layout">
+            <div class="left-pane">
+                <div class="summarizers-grid" id="summarizersGrid">
+                    <!-- Summarizer cards will be populated here -->
+                </div>
+            </div>
+            
+            <div class="right-pane">
+                <div class="chat-container">
+                    <div class="chat-header">
+                        <h3>Chat</h3>
+                    </div>
+                    
+                    <div class="chat-messages" id="chatMessages">
+                        <!-- Chat messages will be populated here -->
+                    </div>
+                    
+                    <div class="chat-input-container">
+                        <textarea class="chat-input" id="chatInput" placeholder="Type your message..." rows="1"></textarea>
+                        <button class="send-button" id="sendButton" onclick="sendMessage()">Send</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>Real-time Summarizer Monitoring</p>
+        </div>
+    </div>
+    
+    <!-- System Prompt Popup -->
+    <div class="popup-overlay" id="popupOverlay" onclick="closeSystemPromptPopup()"></div>
+    <div class="system-prompt-popup" id="systemPromptPopup">
+        <div class="system-prompt-header">
+            <div class="system-prompt-title">System Prompt</div>
+            <button class="system-prompt-close" onclick="closeSystemPromptPopup()">×</button>
+        </div>
+        <div class="system-prompt-content" id="systemPromptContent">
+            <!-- System prompt content will be populated here -->
+        </div>
+    </div>
+    
+    <!-- Summary Manager Dialog -->
+    <div class="summary-manager-popup" id="summaryManagerPopup">
+        <div class="summary-manager-dialog">
+            <div class="summary-manager-header">
+                <div class="summary-manager-title" id="summaryManagerTitle">Add Summarizer</div>
+                <button class="summary-manager-close" onclick="closeSummaryManager()">×</button>
+            </div>
+            <div class="summary-manager-content">
+                <form id="summarizerForm">
+                    <div class="form-group">
+                        <label for="summarizerId">Summarizer ID:</label>
+                        <input type="text" id="summarizerId" name="summarizer_id" required placeholder="e.g., next_question_suggester">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="summarizerName">Display Name:</label>
+                        <input type="text" id="summarizerName" name="display_name" required placeholder="e.g., Next Question Suggester">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="systemPrompt">System Prompt:</label>
+                        <textarea id="systemPrompt" name="system_prompt" required placeholder="Enter the system prompt for this summarizer..."></textarea>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="model">Model:</label>
+                            <select id="model" name="model">
+                                <option value="llama3.2:latest">llama3.2:latest</option>
+                                <option value="llama3.1:latest">llama3.1:latest</option>
+                                <option value="llama3:latest">llama3:latest</option>
+                                <option value="mistral:latest">mistral:latest</option>
+                                <option value="codellama:latest">codellama:latest</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="scheduleSeconds">Schedule (seconds):</label>
+                            <input type="number" id="scheduleSeconds" name="schedule_seconds" value="20" min="5" max="300">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="maxTokens">Max Tokens:</label>
+                            <input type="number" id="maxTokens" name="max_tokens" value="200" min="50" max="2000">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="temperature">Temperature:</label>
+                            <input type="number" id="temperature" name="temperature" value="0.7" min="0" max="2" step="0.1">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="injectOutput" name="inject_output" checked>
+                            Inject output into chat system prompt
+                        </label>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="enabled" name="enabled" checked>
+                            Enabled
+                        </label>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="button" class="btn-secondary" onclick="closeSummaryManager()">Cancel</button>
+                        <button type="button" class="btn-danger" id="deleteBtn" onclick="deleteSummarizer()" style="display: none;">Delete</button>
+                        <button type="submit" class="btn-primary" id="saveBtn">Save</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Load Dialog -->
+    <div class="summary-manager-popup" id="loadDialogPopup">
+        <div class="summary-manager-dialog">
+            <div class="summary-manager-header">
+                <div class="summary-manager-title">Load Summarizer from Disk</div>
+                <button class="summary-manager-close" onclick="closeLoadDialog()">×</button>
+            </div>
+            <div class="summary-manager-content">
+                <div class="form-group">
+                    <label>Available Saved States:</label>
+                    <div style="margin-bottom: 8px;">
+                        <button type="button" class="btn-secondary" onclick="selectAllStates()" style="font-size: 12px; padding: 4px 8px;">Select All</button>
+                        <button type="button" class="btn-secondary" onclick="deselectAllStates()" style="font-size: 12px; padding: 4px 8px;">Deselect All</button>
+                        <span id="selectedCount" style="color: #8B949E; font-size: 12px; margin-left: 12px;">0 selected</span>
+                    </div>
+                    <div id="savedStatesList" style="max-height: 300px; overflow-y: auto; border: 1px solid #30363D; border-radius: 6px; padding: 12px; background: #0D1117;">
+                        <div style="text-align: center; color: #8B949E; padding: 20px;">
+                            Loading saved states...
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="button" class="btn-secondary" onclick="closeLoadDialog()">Cancel</button>
+                    <button type="button" class="btn-primary" id="loadSelectedBtn" onclick="loadSelectedStates()" disabled>Load Selected (0)</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let ws = null;
+        let reconnectAttempts = 0;
+        const maxReconnectAttempts = 5;
+        let currentConversationId = null;
+        
+        // Update timestamp on load
+        document.getElementById('lastUpdate').textContent = new Date().toLocaleTimeString();
+        
+        function connectWebSocket() {
+            const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+            const wsUrl = `${protocol}//${window.location.host}/ws`;
+            
+            ws = new WebSocket(wsUrl);
+            
+            ws.onopen = function() {
+                console.log('WebSocket connected');
+                reconnectAttempts = 0;
+                updateConnectionStatus('🟢 Connected');
+            };
+            
+            ws.onmessage = function(event) {
+                try {
+                    const data = JSON.parse(event.data);
+                    handleWebSocketMessage(data);
+                } catch (error) {
+                    console.error('WebSocket JSON parse error:', error);
+                    console.error('Raw message:', event.data);
+                }
+            };
+            
+            ws.onclose = function() {
+                console.log('WebSocket disconnected');
+                updateConnectionStatus('🔴 Disconnected');
+                
+                if (reconnectAttempts < maxReconnectAttempts) {
+                    reconnectAttempts++;
+                    setTimeout(connectWebSocket, 2000 * reconnectAttempts);
+                }
+            };
+            
+            ws.onerror = function(error) {
+                console.error('WebSocket error:', error);
+                updateConnectionStatus('❌ Error');
+            };
+        }
+        
+        function updateConnectionStatus(status) {
+            const statusElement = document.getElementById('connectionStatus');
+            statusElement.textContent = status;
+        }
+        
+        function handleWebSocketMessage(data) {
+            switch (data.type) {
+                case 'chat_message':
+                    handleChatMessage(data.data);
+                    break;
+                case 'streaming_chunk':
+                    handleStreamingChunk(data.data);
+                    break;
+                case 'summarizer_update':
+                    handleSummarizerUpdate(data.data);
+                    break;
+                case 'summarizer_streaming':
+                    handleSummarizerStreaming(data.data);
+                    break;
+                case 'system_status':
+                    handleSystemStatus(data.data);
+                    break;
+                case 'heartbeat':
+                    // Ignore heartbeat messages
+                    break;
+                default:
+                    console.log('Unknown message type:', data.type);
+            }
+            
+            // Update timestamp
+            document.getElementById('lastUpdate').textContent = new Date().toLocaleTimeString();
+        }
+        
+        function handleChatMessage(data) {
+            if (data.conversation_id !== currentConversationId) {
+                return;
+            }
+            
+            // Remove any existing streaming message for this role before adding final message
+            const streamingIndex = chatMessages.findIndex(msg => msg.role === data.role && msg.streaming);
+            if (streamingIndex !== -1) {
+                chatMessages.splice(streamingIndex, 1);
+            }
+            
+            // For user messages, check if we already have this exact message to prevent duplicates
+            if (data.role === 'user') {
+                const existingMessage = chatMessages.find(msg => 
+                    msg.role === 'user' && 
+                    msg.content === data.content && 
+                    Math.abs(msg.timestamp - data.timestamp) < 2 // Within 2 seconds
+                );
+                if (existingMessage) {
+                    return; // Don't add duplicate user message
+                }
+            }
+            
+            addMessage(data.role, data.content, data.timestamp);
+        }
+        
+        function handleStreamingChunk(data) {
+            if (data.conversation_id !== currentConversationId) {
+                return;
+            }
+            
+            updateStreamingMessage(data.role, data.full_content, data.timestamp);
+        }
+        
+        function handleSummarizerUpdate(data) {
+            updateSummarizerCard(data.summarizer_id, data.output, 'completed');
+        }
+        
+        function handleSummarizerStreaming(data) {
+            updateSummarizerCard(data.summarizer_id, data.full_content, 'streaming');
+        }
+        
+        function handleSystemStatus(data) {
+            // Could update status display if needed
+        }
+        
+        function updateSummarizerCard(summarizerId, content, status) {
+            let card = document.querySelector(`[data-summarizer-id="${summarizerId}"]`);
+            if (!card) {
+                // Create new card if it doesn't exist
+                card = createSummarizerCard(summarizerId);
+                document.getElementById('summarizersGrid').appendChild(card);
+            }
+            
+            const outputElement = card.querySelector('.summarizer-output');
+            const statusElement = card.querySelector('.summarizer-status');
+            const timestampElement = card.querySelector('.summarizer-timestamp');
+            
+            if (status === 'streaming') {
+                // For streaming, just update the text directly without animation
+                outputElement.textContent = content;
+                outputElement.classList.remove('typing-text');
+                statusElement.textContent = 'STREAMING';
+                statusElement.className = 'summarizer-status status-streaming';
+            } else {
+                // Completed - show final text
+                outputElement.textContent = content;
+                outputElement.classList.remove('typing-text');
+                statusElement.textContent = 'ACTIVE';
+                statusElement.className = 'summarizer-status status-active';
+            }
+            
+            timestampElement.textContent = `Last updated: ${new Date().toLocaleTimeString()}`;
+        }
+        
+        
+        function createSummarizerCard(summarizerId) {
+            const card = document.createElement('div');
+            card.className = 'summarizer-card';
+            card.setAttribute('data-summarizer-id', summarizerId);
+            
+            // Convert summarizer ID to display name
+            const displayName = getSummarizerDisplayName(summarizerId);
+            
+            card.innerHTML = `
+                <div class="summarizer-header">
+                    <div class="summarizer-name">${displayName}</div>
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <div class="summarizer-status status-inactive">WAITING</div>
+                        <div class="summarizer-actions">
+                            <button class="summarizer-action edit" onclick="editSummarizer('${summarizerId}')" title="Edit">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/>
+                                </svg>
+                            </button>
+                            <button class="summarizer-action save" onclick="saveSummarizerToDisk('${summarizerId}')" title="Save to Disk">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M17 3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V7l-4-4zm-5 16c-1.66 0-3-1.34-3-3s1.34-3 3-3 3 1.34 3 3-1.34 3-3 3zm3-10H5V5h10v4z"/>
+                                </svg>
+                            </button>
+                            <button class="summarizer-action delete" onclick="deleteSummarizerConfirm('${summarizerId}')" title="Delete">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="summarizer-output">No output yet</div>
+                <div class="summarizer-timestamp">Last updated: Never</div>
+            `;
+            
+            return card;
+        }
+        
+        function getSummarizerDisplayName(summarizerId) {
+            const names = {
+                'next_question_suggester': 'Next Question Suggester',
+                'last_exchanges_summarizer': 'Last Exchanges Summarizer',
+                'overall_conversation_summarizer': 'Overall Conversation Summarizer',
+                'next_question': 'Next Question Suggester',
+                'chat_meaning': 'Chat Meaning Analyzer',
+                'key_points': 'Key Points Summarizer'
+            };
+            return names[summarizerId] || summarizerId.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+        }
+        
+        // Initialize summarizer cards on page load
+        function initializeSummarizerCards() {
+            // Create initial cards for the actual summarizers that exist
+            const actualSummarizers = ['next_question_suggester', 'last_exchanges_summarizer', 'overall_conversation_summarizer'];
+            actualSummarizers.forEach(summarizerId => {
+                updateSummarizerCard(summarizerId, 'Waiting for conversation...', 'inactive');
+            });
+        }
+        
+        // Controls popup functionality
+        function toggleControls() {
+            const popup = document.getElementById('controlsPopup');
+            if (popup) {
+                popup.classList.toggle('show');
+            }
+        }
+        
+        // Close popup when clicking outside
+        document.addEventListener('click', function(event) {
+            const popup = document.getElementById('controlsPopup');
+            const gearIcon = document.querySelector('.gear-icon');
+            
+            if (!popup.contains(event.target) && !gearIcon.contains(event.target)) {
+                popup.classList.remove('show');
+            }
+        });
+        
+        // Chat functionality
+        let chatMessages = [];
+        let streamingMessage = null;
+        let autoScrollEnabled = true;
+        let userScrolledUp = false;
+        
+        function addMessage(role, content, timestamp = null) {
+            const message = {
+                role: role,
+                content: content,
+                timestamp: timestamp || (Date.now() / 1000)
+            };
+            chatMessages.push(message);
+            renderChatMessages();
+        }
+        
+        function updateStreamingMessage(role, content, timestamp = null) {
+            // Find existing streaming message or create new one
+            let messageDiv = document.querySelector(`.message.${role}.streaming`);
+            
+            if (!streamingMessage) {
+                streamingMessage = {
+                    role: role,
+                    content: '',
+                    timestamp: timestamp || (Date.now() / 1000),
+                    streaming: true
+                };
+                chatMessages.push(streamingMessage);
+            }
+            
+            // Update the streaming message content
+            streamingMessage.content = content;
+            
+            // Re-render messages to show streaming content
+            renderChatMessages();
+        }
+        
+        function renderChatMessages() {
+            const container = document.getElementById('chatMessages');
+            container.innerHTML = '';
+            
+            if (chatMessages.length === 0) {
+                const noMessagesDiv = document.createElement('div');
+                noMessagesDiv.className = 'message assistant';
+                noMessagesDiv.innerHTML = '<div class="message-content">No messages yet. Start a conversation!</div>';
+                container.appendChild(noMessagesDiv);
+                return;
+            }
+            
+            chatMessages.forEach(message => {
+                const messageDiv = document.createElement('div');
+                messageDiv.className = `message ${message.role}`;
+                
+                // Create message header with role and actions
+                const headerDiv = document.createElement('div');
+                headerDiv.className = 'message-header';
+                
+                const roleDiv = document.createElement('div');
+                roleDiv.className = 'message-role';
+                roleDiv.textContent = message.role === 'user' ? 'You' : 'Assistant';
+                
+                const actionsDiv = document.createElement('div');
+                actionsDiv.className = 'message-actions';
+                
+                // Add system prompt button for assistant messages
+                if (message.role === 'assistant') {
+                    const promptButton = document.createElement('div');
+                    promptButton.className = 'message-action';
+                    promptButton.innerHTML = `
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M19.14,12.94c0.04-0.3,0.06-0.61,0.06-0.94c0-0.32-0.02-0.64-0.07-0.94l2.03-1.58c0.18-0.14,0.23-0.41,0.12-0.61 l-1.92-3.32c-0.12-0.22-0.37-0.29-0.59-0.22l-2.39,0.96c-0.5-0.38-1.03-0.7-1.62-0.94L14.4,2.81c-0.04-0.24-0.24-0.41-0.48-0.41 h-3.84c-0.24,0-0.43,0.17-0.47,0.41L9.25,5.35C8.66,5.59,8.12,5.92,7.63,6.29L5.24,5.33c-0.22-0.08-0.47,0-0.59,0.22L2.74,8.87 C2.62,9.08,2.66,9.34,2.86,9.48l2.03,1.58C4.84,11.36,4.82,11.69,4.82,12s0.02,0.64,0.07,0.94l-2.03,1.58 c-0.18,0.14-0.23,0.41-0.12,0.61l1.92,3.32c0.12,0.22,0.37,0.29,0.59,0.22l2.39-0.96c0.5,0.38,1.03,0.7,1.62,0.94l0.36,2.54 c0.05,0.24,0.24,0.41,0.48,0.41h3.84c0.24,0,0.44-0.17,0.47-0.41l0.36-2.54c0.59-0.24,1.13-0.56,1.62-0.94l2.39,0.96 c0.22,0.08,0.47,0,0.59-0.22l1.92-3.32c0.12-0.22,0.07-0.47-0.12-0.61L19.14,12.94z M12,15.6c-1.98,0-3.6-1.62-3.6-3.6 s1.62-3.6,3.6-3.6s3.6,1.62,3.6,3.6S13.98,15.6,12,15.6z"/>
+                        </svg>
+                    `;
+                    promptButton.title = 'View System Prompt';
+                    promptButton.onclick = () => showSystemPrompt(message);
+                    actionsDiv.appendChild(promptButton);
+                }
+                
+                headerDiv.appendChild(roleDiv);
+                headerDiv.appendChild(actionsDiv);
+                
+                const contentDiv = document.createElement('div');
+                contentDiv.className = 'message-content';
+                
+                if (message.streaming) {
+                    // Show streaming content without ellipses animation for chat
+                    contentDiv.textContent = message.content;
+                } else {
+                    contentDiv.textContent = message.content;
+                }
+                
+                const timestampDiv = document.createElement('div');
+                timestampDiv.className = 'message-timestamp';
+                
+                // Ensure timestamp exists, use current time if not
+                const timestamp = message.timestamp || (Date.now() / 1000);
+                const timeString = new Date(timestamp * 1000).toLocaleTimeString();
+                timestampDiv.textContent = timeString;
+                
+                messageDiv.appendChild(headerDiv);
+                messageDiv.appendChild(contentDiv);
+                messageDiv.appendChild(timestampDiv);
+                container.appendChild(messageDiv);
+            });
+            
+            // Scroll to bottom only if auto-scroll is enabled
+            if (autoScrollEnabled && !userScrolledUp) {
+                container.scrollTop = container.scrollHeight;
+            }
+        }
+        
+        async function createConversation() {
+            try {
+                const response = await fetch('/api/conversations', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        title: `Chat ${new Date().toLocaleString()}`
+                    })
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    currentConversationId = data.id;
+                    console.log('Created conversation:', data.id);
+                }
+            } catch (error) {
+                console.error('Error creating conversation:', error);
+            }
+        }
+        
+        function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            if (!message || !currentConversationId) return;
+            
+            const sendButton = document.getElementById('sendButton');
+            sendButton.disabled = true;
+            sendButton.textContent = 'Sending...';
+            
+            // Clear input immediately to prevent double-sending
+            input.value = '';
+            
+            // Don't add user message here - let the server response handle it
+            // This prevents duplication since the server will send back the user message
+            
+            // Send to server
+            fetch(`/api/conversations/${currentConversationId}/messages`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ content: message })
+            })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+            })
+            .catch(error => {
+                console.error('Error sending message:', error);
+                addMessage('assistant', 'Sorry, there was an error processing your message.');
+            })
+            .finally(() => {
+                sendButton.disabled = false;
+                sendButton.textContent = 'Send';
+            });
+        }
+        
+        // Handle Enter key in chat input
+        function setupChatInput() {
+            const chatInput = document.getElementById('chatInput');
+            if (!chatInput) return;
+            
+            chatInput.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    sendMessage();
+                }
+            });
+            
+            // Auto-resize textarea
+            chatInput.addEventListener('input', function() {
+                this.style.height = 'auto';
+                this.style.height = Math.min(this.scrollHeight, 120) + 'px';
+            });
+        }
+        
+        // Setup scroll detection for chat messages
+        function setupScrollDetection() {
+            const chatContainer = document.getElementById('chatMessages');
+            if (!chatContainer) return;
+            
+            chatContainer.addEventListener('scroll', function() {
+                const isAtBottom = this.scrollTop + this.clientHeight >= this.scrollHeight - 10; // 10px threshold
+                
+                if (isAtBottom) {
+                    // User scrolled back to bottom - re-enable auto-scroll
+                    userScrolledUp = false;
+                    autoScrollEnabled = true;
+                } else {
+                    // User scrolled up - disable auto-scroll
+                    userScrolledUp = true;
+                    autoScrollEnabled = false;
+                }
+            });
+        }
+        
+        // Control functions
+        function updateSettings() {
+            const refreshInterval = document.getElementById('refreshInterval').value;
+            const maxThreads = document.getElementById('maxThreads').value;
+            
+            // Send settings to server via WebSocket
+            if (ws && ws.readyState === WebSocket.OPEN) {
+                ws.send(JSON.stringify({
+                    type: 'update_settings',
+                    refresh_interval: parseInt(refreshInterval),
+                    max_threads: parseInt(maxThreads)
+                }));
+            }
+            
+            alert('Settings updated!');
+        }
+        
+        function triggerRefresh() {
+            // Trigger immediate refresh via WebSocket
+            if (ws && ws.readyState === WebSocket.OPEN) {
+                ws.send(JSON.stringify({
+                    type: 'trigger_refresh'
+                }));
+            }
+        }
+        
+        // System prompt popup functions
+        function showSystemPrompt(message) {
+            // Get the current summarizer outputs to show what was injected
+            const summarizerOutputs = getCurrentSummarizerOutputs();
+            
+            // Create the system prompt content showing what was injected
+            const systemPromptContent = createSystemPromptContent(summarizerOutputs);
+            
+            // Show the popup
+            document.getElementById('systemPromptContent').textContent = systemPromptContent;
+            document.getElementById('popupOverlay').classList.add('show');
+            document.getElementById('systemPromptPopup').classList.add('show');
+        }
+        
+        function closeSystemPromptPopup() {
+            document.getElementById('popupOverlay').classList.remove('show');
+            document.getElementById('systemPromptPopup').classList.remove('show');
+        }
+        
+        function getCurrentSummarizerOutputs() {
+            const outputs = {};
+            const cards = document.querySelectorAll('.summarizer-card');
+            
+            cards.forEach(card => {
+                const summarizerId = card.getAttribute('data-summarizer-id');
+                const outputElement = card.querySelector('.summarizer-output');
+                if (outputElement && outputElement.textContent && outputElement.textContent !== 'Waiting for conversation...' && outputElement.textContent !== 'No output yet') {
+                    outputs[summarizerId] = outputElement.textContent;
+                }
+            });
+            
+            return outputs;
+        }
+        
+        function createSystemPromptContent(summarizerOutputs) {
+            let content = "Base System Prompt:\n";
+            content += "You are a helpful AI assistant.\n\n";
+            
+            if (Object.keys(summarizerOutputs).length > 0) {
+                content += "Additional Context from Summarizers:\n";
+                content += "The following information has been extracted from the current conversation:\n\n";
+                
+                Object.entries(summarizerOutputs).forEach(([id, output]) => {
+                    const displayName = getSummarizerDisplayName(id);
+                    content += `[${displayName}]: ${output}\n\n`;
+                });
+                
+                content += "Use this context to provide more relevant and informed responses.";
+            } else {
+                content += "No summarizer context available yet.";
+            }
+            
+            return content;
+        }
+        
+        // Summary Manager Functions
+        let currentEditingSummarizer = null;
+        let selectedSavedStates = new Set();
+        
+        function showSummaryManager(summarizerId = null) {
+            const popup = document.getElementById('summaryManagerPopup');
+            const title = document.getElementById('summaryManagerTitle');
+            const form = document.getElementById('summarizerForm');
+            const deleteBtn = document.getElementById('deleteBtn');
+            
+            if (summarizerId) {
+                // Edit mode
+                title.textContent = 'Edit Summarizer';
+                deleteBtn.style.display = 'inline-block';
+                currentEditingSummarizer = summarizerId;
+                loadSummarizerData(summarizerId);
+            } else {
+                // Add mode
+                title.textContent = 'Add Summarizer';
+                deleteBtn.style.display = 'none';
+                currentEditingSummarizer = null;
+                form.reset();
+                document.getElementById('summarizerId').disabled = false;
+            }
+            
+            popup.classList.add('show');
+        }
+        
+        function closeSummaryManager() {
+            const popup = document.getElementById('summaryManagerPopup');
+            popup.classList.remove('show');
+            currentEditingSummarizer = null;
+        }
+        
+        function loadSummarizerData(summarizerId) {
+            // This would load data from the server in a real implementation
+            // For now, we'll use placeholder data
+            const card = document.querySelector(`[data-summarizer-id="${summarizerId}"]`);
+            if (card) {
+                const name = card.querySelector('.summarizer-name').textContent;
+                document.getElementById('summarizerId').value = summarizerId;
+                document.getElementById('summarizerId').disabled = true;
+                document.getElementById('summarizerName').value = name;
+                document.getElementById('systemPrompt').value = 'System prompt for ' + name;
+                document.getElementById('model').value = 'llama3.2:latest';
+                document.getElementById('scheduleSeconds').value = 20;
+                document.getElementById('maxTokens').value = 200;
+                document.getElementById('temperature').value = 0.7;
+                document.getElementById('injectOutput').checked = true;
+                document.getElementById('enabled').checked = true;
+            }
+        }
+        
+        function editSummarizer(summarizerId) {
+            showSummaryManager(summarizerId);
+        }
+        
+        function deleteSummarizerConfirm(summarizerId) {
+            if (confirm(`Are you sure you want to delete the summarizer "${summarizerId}"?`)) {
+                deleteSummarizer(summarizerId);
+            }
+        }
+        
+        function saveSummarizerToDisk(summarizerId) {
+            const card = document.querySelector(`[data-summarizer-id="${summarizerId}"]`);
+            if (!card) return;
+            
+            // Get current state from the card
+            const name = card.querySelector('.summarizer-name').textContent;
+            const output = card.querySelector('.summarizer-output').textContent;
+            const timestamp = card.querySelector('.summarizer-timestamp').textContent;
+            const status = card.querySelector('.summarizer-status').textContent;
+            
+            // Create data object to save
+            const summarizerData = {
+                summarizer_id: summarizerId,
+                display_name: name,
+                output: output,
+                timestamp: timestamp,
+                status: status,
+                saved_at: new Date().toISOString()
+            };
+            
+            // Show loading state
+            const saveBtn = card.querySelector('.summarizer-action.save');
+            const originalText = saveBtn.innerHTML;
+            saveBtn.innerHTML = `
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12,4V2A10,10 0 0,0 2,12H4A8,8 0 0,1 12,4Z">
+                        <animateTransform attributeName="transform" attributeType="XML" type="rotate" dur="1s" from="0 12 12" to="360 12 12" repeatCount="indefinite"/>
+                    </path>
+                </svg>
+            `;
+            saveBtn.disabled = true;
+            
+            // Call the API to save to disk
+            fetch(`/api/summarizers/${summarizerId}/save`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(summarizerData)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Show success feedback
+                    saveBtn.innerHTML = `
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+                        </svg>
+                    `;
+                    saveBtn.style.background = '#3FB950';
+                    console.log('Summarizer saved successfully:', data);
+                } else {
+                    throw new Error(data.message || 'Save failed');
+                }
+            })
+            .catch(error => {
+                console.error('Error saving summarizer:', error);
+                
+                // Show error feedback
+                saveBtn.innerHTML = `
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
+                    </svg>
+                `;
+                saveBtn.style.background = '#F85149';
+            })
+            .finally(() => {
+                // Reset after 2 seconds
+                setTimeout(() => {
+                    saveBtn.innerHTML = originalText;
+                    saveBtn.disabled = false;
+                    saveBtn.style.background = '';
+                }, 2000);
+            });
+        }
+        
+        function deleteSummarizer() {
+            if (currentEditingSummarizer) {
+                // Remove the card from UI
+                const card = document.querySelector(`[data-summarizer-id="${currentEditingSummarizer}"]`);
+                if (card) {
+                    card.remove();
+                }
+                
+                // In a real implementation, this would call the server API
+                console.log('Deleting summarizer:', currentEditingSummarizer);
+                
+                closeSummaryManager();
+            }
+        }
+        
+        // Handle form submission
+        document.getElementById('summarizerForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(e.target);
+            const data = Object.fromEntries(formData.entries());
+            
+            if (currentEditingSummarizer) {
+                // Update existing summarizer
+                console.log('Updating summarizer:', currentEditingSummarizer, data);
+                // In a real implementation, this would call the server API
+            } else {
+                // Create new summarizer
+                console.log('Creating new summarizer:', data);
+                // In a real implementation, this would call the server API
+                
+                // Add new card to UI
+                const newCard = createSummarizerCard(data.summarizer_id);
+                document.getElementById('summarizersGrid').appendChild(newCard);
+            }
+            
+            closeSummaryManager();
+        });
+        
+        // Save All Functionality
+        function saveAllSummarizers() {
+            const saveAllBtn = document.querySelector('.save-all-btn');
+            const originalText = saveAllBtn.textContent;
+            
+            // Show loading state
+            saveAllBtn.textContent = '⏳ Saving All...';
+            saveAllBtn.disabled = true;
+            
+            // Collect display names from current cards
+            const displayNames = {};
+            const cards = document.querySelectorAll('.summarizer-card');
+            cards.forEach(card => {
+                const summarizerId = card.getAttribute('data-summarizer-id');
+                const name = card.querySelector('.summarizer-name').textContent;
+                displayNames[summarizerId] = name;
+            });
+            
+            // Call the API to save all
+            fetch('/api/summarizers/save-all', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ display_names: displayNames })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    saveAllBtn.textContent = `✅ Saved ${data.saved_count}`;
+                    saveAllBtn.style.background = '#3FB950';
+                    console.log('All summarizers saved successfully:', data);
+                } else {
+                    throw new Error(data.message || 'Save all failed');
+                }
+            })
+            .catch(error => {
+                console.error('Error saving all summarizers:', error);
+                saveAllBtn.textContent = '❌ Save Failed';
+                saveAllBtn.style.background = '#F85149';
+            })
+            .finally(() => {
+                // Reset after 3 seconds
+                setTimeout(() => {
+                    saveAllBtn.textContent = originalText;
+                    saveAllBtn.disabled = false;
+                    saveAllBtn.style.background = '';
+                }, 3000);
+            });
+        }
+        
+        // Load Dialog Functions
+        function showLoadDialog() {
+            const popup = document.getElementById('loadDialogPopup');
+            popup.classList.add('show');
+            selectedSavedStates.clear();
+            updateLoadButton();
+            loadSavedStates();
+        }
+        
+        function closeLoadDialog() {
+            const popup = document.getElementById('loadDialogPopup');
+            popup.classList.remove('show');
+            selectedSavedStates.clear();
+        }
+        
+        function loadSavedStates() {
+            const listContainer = document.getElementById('savedStatesList');
+            listContainer.innerHTML = '<div style="text-align: center; color: #8B949E; padding: 20px;">Loading saved states...</div>';
+            
+            fetch('/api/summarizers/saved-states')
+                .then(response => response.json())
+                .then(states => {
+                    if (states.length === 0) {
+                        listContainer.innerHTML = '<div style="text-align: center; color: #8B949E; padding: 20px;">No saved states found</div>';
+                        return;
+                    }
+                    
+                    listContainer.innerHTML = '';
+                    states.forEach(state => {
+                        const stateDiv = document.createElement('div');
+                        stateDiv.className = 'saved-state-item';
+                        stateDiv.style.cssText = `
+                            border: 1px solid #30363D;
+                            border-radius: 6px;
+                            padding: 12px;
+                            margin-bottom: 8px;
+                            background: #161B22;
+                            cursor: pointer;
+                            transition: all 0.2s ease;
+                        `;
+                        
+                        stateDiv.innerHTML = `
+                            <div style="display: flex; align-items: center; gap: 12px;">
+                                <input type="checkbox" class="state-checkbox" data-file-name="${state.file_name}" 
+                                       onchange="toggleStateSelection('${state.file_name}')" style="margin: 0;">
+                                <div style="flex: 1;">
+                                    <div style="font-weight: bold; color: #E6EDF3; margin-bottom: 4px;">
+                                        ${state.display_name || state.summarizer_id}
+                                    </div>
+                                    <div style="font-size: 12px; color: #8B949E; margin-bottom: 4px;">
+                                        Saved: ${new Date(state.saved_at).toLocaleString()}
+                                    </div>
+                                    <div style="font-size: 12px; color: #8B949E; margin-bottom: 4px;">
+                                        Status: ${state.status}
+                                    </div>
+                                    <div style="font-size: 11px; color: #6B7280; font-style: italic;">
+                                        ${state.output_preview || 'No output'}
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                        
+                        stateDiv.addEventListener('click', (e) => {
+                            if (e.target.type !== 'checkbox') {
+                                const checkbox = stateDiv.querySelector('.state-checkbox');
+                                checkbox.checked = !checkbox.checked;
+                                toggleStateSelection(state.file_name);
+                            }
+                        });
+                        
+                        listContainer.appendChild(stateDiv);
+                    });
+                })
+                .catch(error => {
+                    console.error('Error loading saved states:', error);
+                    listContainer.innerHTML = '<div style="text-align: center; color: #F85149; padding: 20px;">Error loading saved states</div>';
+                });
+        }
+        
+        function toggleStateSelection(fileName) {
+            if (selectedSavedStates.has(fileName)) {
+                selectedSavedStates.delete(fileName);
+            } else {
+                selectedSavedStates.add(fileName);
+            }
+            updateLoadButton();
+        }
+        
+        function selectAllStates() {
+            const checkboxes = document.querySelectorAll('.state-checkbox');
+            checkboxes.forEach(checkbox => {
+                checkbox.checked = true;
+                selectedSavedStates.add(checkbox.dataset.fileName);
+            });
+            updateLoadButton();
+        }
+        
+        function deselectAllStates() {
+            const checkboxes = document.querySelectorAll('.state-checkbox');
+            checkboxes.forEach(checkbox => {
+                checkbox.checked = false;
+            });
+            selectedSavedStates.clear();
+            updateLoadButton();
+        }
+        
+        function updateLoadButton() {
+            const count = selectedSavedStates.size;
+            const countSpan = document.getElementById('selectedCount');
+            const loadBtn = document.getElementById('loadSelectedBtn');
+            
+            countSpan.textContent = `${count} selected`;
+            loadBtn.textContent = `Load Selected (${count})`;
+            loadBtn.disabled = count === 0;
+        }
+        
+        function loadSelectedStates() {
+            if (selectedSavedStates.size === 0) return;
+            
+            const loadBtn = document.getElementById('loadSelectedBtn');
+            const originalText = loadBtn.textContent;
+            
+            loadBtn.textContent = '⏳ Loading...';
+            loadBtn.disabled = true;
+            
+            let loadedCount = 0;
+            let errorCount = 0;
+            
+            // Load each selected state
+            const loadPromises = Array.from(selectedSavedStates).map(fileName => 
+                fetch(`/api/summarizers/saved-states/${fileName}`)
+                    .then(response => response.json())
+                    .then(data => {
+                        // Create or update summarizer card
+                        const card = createSummarizerCard(data.summarizer_id);
+                        const existingCard = document.querySelector(`[data-summarizer-id="${data.summarizer_id}"]`);
+                        
+                        if (existingCard) {
+                            existingCard.replaceWith(card);
+                        } else {
+                            document.getElementById('summarizersGrid').appendChild(card);
+                        }
+                        
+                        // Update card with loaded data
+                        updateSummarizerCard(data.summarizer_id, data.output, data.status);
+                        
+                        loadedCount++;
+                        return { success: true, summarizer_id: data.summarizer_id };
+                    })
+                    .catch(error => {
+                        console.error(`Error loading state ${fileName}:`, error);
+                        errorCount++;
+                        return { success: false, error: error.message };
+                    })
+            );
+            
+            Promise.all(loadPromises).then(results => {
+                if (errorCount === 0) {
+                    loadBtn.textContent = `✅ Loaded ${loadedCount}`;
+                    loadBtn.style.background = '#3FB950';
+                } else {
+                    loadBtn.textContent = `⚠️ ${loadedCount} loaded, ${errorCount} errors`;
+                    loadBtn.style.background = '#F59E0B';
+                }
+                
+                // Reset after 3 seconds
+                setTimeout(() => {
+                    loadBtn.textContent = originalText;
+                    loadBtn.disabled = false;
+                    loadBtn.style.background = '';
+                    closeLoadDialog();
+                }, 3000);
+            });
+        }
+        
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', async function() {
+            initializeSummarizerCards();
+            setupChatInput();
+            setupScrollDetection();
+            
+            // Create conversation
+            await createConversation();
+            
+            // Connect to WebSocket
+            connectWebSocket();
+        });
+    </script>
+</body>
+</html>

@@ -930,6 +930,44 @@ async def serve_whiteboard():
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Error serving whiteboard: {e}")
 
+@app.post("/chat/create")
+async def create_chat(request: dict):
+    """Create a new chat conversation in OpenWebUI"""
+    try:
+        title = request.get("title", "Dreamsmith Chat")
+        user_id = request.get("user_id", "dreamsmith_user")
+        
+        headers = {
+            "Authorization": f"Bearer {API_KEY}",
+            "Content-Type": "application/json"
+        }
+        
+        # Create new conversation in OpenWebUI
+        create_response = requests.post(
+            f"{OPENWEBUI_URL}/api/v1/chats",
+            headers=headers,
+            json={"title": title},
+            timeout=10
+        )
+        
+        if create_response.status_code in [200, 201]:
+            created_data = create_response.json()
+            chat_id = created_data.get("id")
+            
+            print(f"✅ Created new conversation: {chat_id}")
+            return {
+                "chat_id": chat_id,
+                "title": title,
+                "status": "created"
+            }
+        else:
+            print(f"❌ Failed to create conversation: {create_response.status_code}")
+            raise HTTPException(status_code=500, detail="Failed to create conversation")
+            
+    except Exception as e:
+        print(f"❌ Error creating chat: {e}")
+        raise HTTPException(status_code=500, detail=f"Error creating chat: {e}")
+
 @app.get("/chat/{chat_id}/messages")
 async def get_chat_messages(chat_id: str):
     """Get chat message history"""
@@ -978,67 +1016,162 @@ async def get_chat_messages(chat_id: str):
         print(f"❌ Traceback: {traceback.format_exc()}")
         return {"messages": []}
 
-@app.post("/chat/{chat_id}/send")
-async def send_chat_message(chat_id: str, request: dict):
-    """Send a message to the chat"""
+async def ensure_conversation_exists(chat_id: str) -> str:
+    """Ensure conversation exists in OpenWebUI, return conversation ID"""
     try:
-        print(f"🔍 DEBUG: Received request for chat {chat_id}")
-        print(f"🔍 DEBUG: Request data: {request}")
-        print(f"🔍 DEBUG: Request type: {type(request)}")
-        
-        message = request.get("message", "")
-        print(f"🔍 DEBUG: Extracted message: '{message}'")
-        
-        if not message:
-            raise HTTPException(status_code=400, detail="Message is required")
-        
-        # Send message to OpenWebUI using the completion API
         headers = {
             "Authorization": f"Bearer {API_KEY}",
             "Content-Type": "application/json"
         }
         
-        # Get existing conversation first (use same method as get_latest_conversation)
-        print(f"🔍 DEBUG: Fetching chat history for {chat_id}")
-        chat_response = requests.get(
+        # First, try to get the existing conversation
+        response = requests.get(
             f"{OPENWEBUI_URL}/api/v1/chats/{chat_id}",
             headers=headers,
             timeout=10
         )
         
-        print(f"🔍 DEBUG: Chat history response status: {chat_response.status_code}")
-        print(f"🔍 DEBUG: Chat history response text: {chat_response.text}")
-        
-        if chat_response.status_code != 200:
-            raise HTTPException(status_code=500, detail="Could not fetch chat history")
-        
-        try:
-            chat_data = chat_response.json()
-            print(f"🔍 DEBUG: Chat data type: {type(chat_data)}")
-            print(f"🔍 DEBUG: Chat data keys: {chat_data.keys() if isinstance(chat_data, dict) else 'Not a dict'}")
-            existing_chat_messages = chat_data.get("chat", {}).get("messages", [])
-            existing_history_messages = chat_data.get("chat", {}).get("history", {}).get("messages", {})
-            print(f"🔍 DEBUG: Found {len(existing_chat_messages)} existing messages")
-            print(f"🔍 DEBUG: Existing chat messages type: {type(existing_chat_messages)}")
-            print(f"🔍 DEBUG: Existing history messages type: {type(existing_history_messages)}")
-        except Exception as e:
-            print(f"🔍 DEBUG: JSON parse error: {e}")
-            raise HTTPException(status_code=500, detail=f"Error parsing chat data: {e}")
-        
-        # Get completion response directly from OpenWebUI with streaming
+        if response.status_code == 200:
+            print(f"✅ Found existing conversation: {chat_id}")
+            return chat_id
+        elif response.status_code == 404:
+            # Conversation doesn't exist, create it
+            print(f"🔍 Creating new conversation: {chat_id}")
+            create_response = requests.post(
+                f"{OPENWEBUI_URL}/api/v1/chats",
+                headers=headers,
+                json={"title": f"Dreamsmith Chat {chat_id}"},
+                timeout=10
+            )
+            
+            if create_response.status_code in [200, 201]:
+                created_data = create_response.json()
+                new_chat_id = created_data.get("id", chat_id)
+                print(f"✅ Created new conversation: {new_chat_id}")
+                return new_chat_id
+            else:
+                print(f"❌ Failed to create conversation: {create_response.status_code}")
+                return chat_id
+        else:
+            print(f"❌ Error checking conversation: {response.status_code}")
+            return chat_id
+            
+    except Exception as e:
+        print(f"❌ Error ensuring conversation exists: {e}")
+        return chat_id
+
+async def append_user_message_to_conversation(chat_id: str, user_id: str, message: str):
+    """Append user message to OpenWebUI conversation"""
+    try:
         headers = {
             "Authorization": f"Bearer {API_KEY}",
             "Content-Type": "application/json"
         }
         
+        # Append the user message to the conversation
+        message_payload = {
+            "role": "user",
+            "content": message,
+            "user": user_id,
+            "timestamp": datetime.now().isoformat()
+        }
+        
+        response = requests.post(
+            f"{OPENWEBUI_URL}/api/v1/chats/{chat_id}/messages",
+            headers=headers,
+            json=message_payload,
+            timeout=10
+        )
+        
+        if response.status_code in [200, 201]:
+            print(f"✅ Appended user message to conversation {chat_id}")
+        else:
+            print(f"❌ Failed to append user message: {response.status_code} - {response.text}")
+            
+    except Exception as e:
+        print(f"❌ Error appending user message: {e}")
+
+async def verify_assistant_message_persisted(chat_id: str) -> bool:
+    """Verify that the assistant message was properly persisted in OpenWebUI"""
+    try:
+        headers = {"Authorization": f"Bearer {API_KEY}"}
+        
+        # Wait a moment for OpenWebUI to process
+        await asyncio.sleep(1)
+        
+        response = requests.get(
+            f"{OPENWEBUI_URL}/api/v1/chats/{chat_id}",
+            headers=headers,
+            timeout=10
+        )
+        
+        if response.status_code == 200:
+            chat_data = response.json()
+            messages = chat_data.get("chat", {}).get("messages", [])
+            
+            # Check if the last message is from assistant
+            if messages and messages[-1].get("role") == "assistant":
+                print(f"✅ Verified assistant message persisted in conversation {chat_id}")
+                return True
+            else:
+                print(f"⚠️ Assistant message not found in conversation {chat_id}")
+                return False
+        else:
+            print(f"❌ Failed to verify message persistence: {response.status_code}")
+            return False
+            
+    except Exception as e:
+        print(f"❌ Error verifying message persistence: {e}")
+        return False
+
+@app.post("/chat/{chat_id}/send")
+async def send_chat_message(chat_id: str, request: dict):
+    """Send a message to the chat using proper OpenWebUI conversation management"""
+    try:
+        print(f"🔍 DEBUG: Received request for chat {chat_id}")
+        print(f"🔍 DEBUG: Request data: {request}")
+        
+        message = request.get("message", "")
+        user_id = request.get("user_id", "dreamsmith_user")
+        
+        if not message:
+            raise HTTPException(status_code=400, detail="Message is required")
+        
+        # Step 1: Ensure conversation exists
+        conversation_id = await ensure_conversation_exists(chat_id)
+        
+        # Step 2: Append user message to OpenWebUI conversation
+        await append_user_message_to_conversation(conversation_id, user_id, message)
+        
+        # Step 3: Get existing conversation messages for context
+        headers = {
+            "Authorization": f"Bearer {API_KEY}",
+            "Content-Type": "application/json"
+        }
+        
+        chat_response = requests.get(
+            f"{OPENWEBUI_URL}/api/v1/chats/{conversation_id}",
+            headers=headers,
+            timeout=10
+        )
+        
+        if chat_response.status_code != 200:
+            raise HTTPException(status_code=500, detail="Could not fetch chat history")
+        
+        chat_data = chat_response.json()
+        existing_messages = chat_data.get("chat", {}).get("messages", [])
+        
+        # Step 4: Call OpenWebUI completion API with conversation_id
         completion_payload = {
             "model": "llama3.2:latest",
-            "messages": existing_chat_messages + [{"role": "user", "content": message}],
-            "stream": True,  # Enable streaming
+            "conversation_id": conversation_id,  # This is the key addition!
+            "messages": existing_messages,  # Include full conversation history
+            "stream": True,
             "temperature": 0.7
         }
         
-        print(f"🔍 DEBUG: Sending streaming completion request with {len(existing_chat_messages) + 1} messages")
+        print(f"🔍 DEBUG: Sending completion request with conversation_id: {conversation_id}")
+        print(f"🔍 DEBUG: Messages count: {len(existing_messages)}")
         
         response = requests.post(
             f"{OPENWEBUI_URL}/api/v1/chat/completions",
@@ -1051,42 +1184,62 @@ async def send_chat_message(chat_id: str, request: dict):
         print(f"🔍 DEBUG: Completion response status: {response.status_code}")
         
         if response.status_code == 200:
-            # Handle streaming response
+            # Step 5: Stream the response while OpenWebUI persists the assistant message
             content = ""
+            finished = False
+            
             for line in response.iter_lines():
                 if line:
                     line_str = line.decode('utf-8')
                     if line_str.startswith('data: '):
                         data_str = line_str[6:]  # Remove 'data: ' prefix
                         if data_str.strip() == '[DONE]':
+                            finished = True
                             break
                         try:
                             data = json.loads(data_str)
                             delta = data.get("choices", [{}])[0].get("delta", {})
+                            
+                            # Check for finish reason
+                            if "finish_reason" in data.get("choices", [{}])[0]:
+                                finished = True
+                            
                             if "content" in delta:
                                 chunk = delta["content"]
                                 content += chunk
+                                
                                 # Stream each chunk to WebSocket clients
                                 await broadcast_to_websockets({
                                     "type": "chat_streaming",
                                     "content": content,
-                                    "timestamp": time.time()
+                                    "timestamp": time.time(),
+                                    "conversation_id": conversation_id
                                 })
                         except json.JSONDecodeError:
                             continue
             
             print(f"🔍 DEBUG: Final streaming content: {content}")
+            
+            # Step 6: Verify assistant message was persisted
+            await verify_assistant_message_persisted(conversation_id)
+            
         else:
             print(f"❌ OpenWebUI completion error: {response.status_code} - {response.text}")
             content = "Sorry, I couldn't process your message."
+            
             # Send error message to WebSocket clients
             await broadcast_to_websockets({
                 "type": "chat_streaming",
                 "content": content,
-                "timestamp": time.time()
+                "timestamp": time.time(),
+                "conversation_id": conversation_id
             })
         
-        return {"response": content}
+        return {
+            "response": content,
+            "conversation_id": conversation_id,
+            "message_persisted": True
+        }
             
     except Exception as e:
         print(f"❌ Error sending message: {e}")

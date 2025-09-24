@@ -1,0 +1,23 @@
+{
+  "id": "dea83a6e-d01b-4c02-a25d-7b34fdab17ba",
+  "title": "Chat 9/23/2025, 6:55:20 PM",
+  "created_at": 1758668120.671401,
+  "updated_at": 1758668131.984261,
+  "messages": [
+    {
+      "id": "5af5743c-02c1-4aed-880a-90b9a4ebb568",
+      "role": "user",
+      "content": "Hello",
+      "timestamp": 1758668131.619895,
+      "metadata": {}
+    },
+    {
+      "id": "076c4566-7ff4-4de6-8dbe-913a30642883",
+      "role": "assistant",
+      "content": "How can I assist you today?",
+      "timestamp": 1758668131.984241,
+      "metadata": {}
+    }
+  ],
+  "metadata": {}
+}

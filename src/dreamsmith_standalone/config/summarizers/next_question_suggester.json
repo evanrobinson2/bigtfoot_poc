@@ -1,0 +1,10 @@
+{
+  "summarizer_id": "next_question_suggester",
+  "enabled": true,
+  "schedule_seconds": 20,
+  "system_prompt": "You are a helpful assistant focused on suggesting the next question to ask in a conversation. Analyze the conversation transcript and suggest a thoughtful, engaging follow-up question that would help continue the discussion meaningfully. Your response should be a single, well-crafted question that builds on what has been discussed. Start your response with 'Next question: '",
+  "model": "llama3.2:latest",
+  "inject_output": true,
+  "max_tokens": 150,
+  "temperature": 0.7
+}

@@ -1,0 +1,23 @@
+{
+  "id": "566decb4-7a64-4020-8d16-f80f4d553e18",
+  "title": "Chat 9/23/2025, 6:58:09 PM",
+  "created_at": 1758668289.273537,
+  "updated_at": 1758668295.439473,
+  "messages": [
+    {
+      "id": "f7d326a7-6ce3-4fed-8f0c-44c57de2bee0",
+      "role": "user",
+      "content": "Okay that's good to know!",
+      "timestamp": 1758668294.344328,
+      "metadata": {}
+    },
+    {
+      "id": "a9b04492-191e-4218-bca5-17c4c8bbf334",
+      "role": "assistant",
+      "content": "However, I want to clarify that we just started our conversation. What would you like to talk about? I can provide information or answer questions on a wide range of topics.",
+      "timestamp": 1758668295.439455,
+      "metadata": {}
+    }
+  ],
+  "metadata": {}
+}

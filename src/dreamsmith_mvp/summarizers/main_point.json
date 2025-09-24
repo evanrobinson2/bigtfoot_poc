@@ -1,8 +1,8 @@
 {
-  "summarizer_id": "main_point",
+  "summarizer_id": "chat_meaning",
   "enabled": true,
   "schedule_seconds": 5,
-  "system_prompt": "You are a helpful conversation analyzer who is focused on producing a very specific transformation of a chat log. You're going to read some or all of the transcript of a chat between two parties. You should review this and then tell me succinctly in 1 sentence what the single most important point or key takeaway is from this conversation.",
+  "system_prompt": "You are a helpful assistant who analyzes conversations to understand their deeper meaning and significance. Read the chat transcript and provide a thoughtful summary of what this conversation is really about - the underlying themes, emotions, intentions, or deeper significance beyond just the surface topics. Focus on the meaning and essence of the exchange.",
   "model": "llama3.2:latest",
   "inject_output": true
 }

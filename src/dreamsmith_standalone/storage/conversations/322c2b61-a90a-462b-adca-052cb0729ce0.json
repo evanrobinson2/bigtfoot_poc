@@ -1,0 +1,23 @@
+{
+  "id": "322c2b61-a90a-462b-adca-052cb0729ce0",
+  "title": "Chat 9/23/2025, 8:28:11 PM",
+  "created_at": 1758673691.795285,
+  "updated_at": 1758673702.712639,
+  "messages": [
+    {
+      "id": "c95685f9-c898-4db4-abd6-3ed73af87136",
+      "role": "user",
+      "content": "Hello",
+      "timestamp": 1758673701.888282,
+      "metadata": {}
+    },
+    {
+      "id": "38c5fac8-ce74-41da-99bd-54a7f3b4526c",
+      "role": "assistant",
+      "content": "Hello! It's nice to meet you. Is there something I can help you with or would you like to chat?",
+      "timestamp": 1758673702.712627,
+      "metadata": {}
+    }
+  ],
+  "metadata": {}
+}

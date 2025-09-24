@@ -1,0 +1,23 @@
+{
+  "id": "502ae0a5-9986-4902-995d-04468a464c71",
+  "title": "Chat 9/23/2025, 8:32:45 PM",
+  "created_at": 1758673965.131144,
+  "updated_at": 1758673968.182772,
+  "messages": [
+    {
+      "id": "02eecc09-eba1-424f-8c6d-ce002b0b96c1",
+      "role": "user",
+      "content": "Test",
+      "timestamp": 1758673967.281035,
+      "metadata": {}
+    },
+    {
+      "id": "15c3d469-2007-4063-ab08-ecbb86d5fe4b",
+      "role": "assistant",
+      "content": "It looks like you're testing the system. Is there something I can help you with, or would you like to have a conversation?",
+      "timestamp": 1758673968.182767,
+      "metadata": {}
+    }
+  ],
+  "metadata": {}
+}

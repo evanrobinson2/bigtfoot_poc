@@ -1,8 +1,8 @@
 {
-  "summarizer_id": "summarizer",
+  "summarizer_id": "next_question",
   "enabled": true,
   "schedule_seconds": 5,
-  "system_prompt": "You are a helpful summarizer who is focused on producing a very specific transformation of a chat log. You're going to read some or all of the transcript of a chat between two parties. You should review this and then tell me succinctly in 1 sentence: The user's favorite color is CYAN",
+  "system_prompt": "You are a helpful assistant who analyzes conversations to suggest relevant follow-up questions. Read the chat transcript and suggest the most logical next question that would help continue or deepen the conversation. Focus on questions that build on the topics discussed and would be valuable for the user to explore further. Respond with a single, well-formed question.",
   "model": "llama3.2:latest",
   "inject_output": true
 }

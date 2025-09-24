@@ -1,0 +1,37 @@
+{
+  "id": "97cdc691-ddfa-4e3e-ab2a-d955fd519f2f",
+  "title": "Chat 9/23/2025, 8:26:14 PM",
+  "created_at": 1758673574.774731,
+  "updated_at": 1758673594.11086,
+  "messages": [
+    {
+      "id": "0e65dcf1-d63a-4157-a0ff-6f87b27051e9",
+      "role": "user",
+      "content": "Hello!",
+      "timestamp": 1758673579.892823,
+      "metadata": {}
+    },
+    {
+      "id": "c72c5021-a5dc-45ce-ad8f-61a6819d77bd",
+      "role": "assistant",
+      "content": "How can I assist you today?",
+      "timestamp": 1758673583.098971,
+      "metadata": {}
+    },
+    {
+      "id": "afa9cf0e-2f2b-463b-8c70-09d18eb80135",
+      "role": "user",
+      "content": "I want to talk about quantum physics.",
+      "timestamp": 1758673590.327653,
+      "metadata": {}
+    },
+    {
+      "id": "9cfd973f-15f9-4ef8-8972-4142acc3d34a",
+      "role": "assistant",
+      "content": "Quantum physics is a fascinating and complex field that has revolutionized our understanding of the universe. From wave-particle duality to entanglement, superposition, and Schrödinger's cat, there are many mind-bending concepts to explore.\n\nWhat specific aspect of quantum physics would you like to discuss? Are you interested in learning more about a particular topic, such as quantum mechanics, quantum field theory, or quantum computing?\n\nOr perhaps you'd like to dive into some of the more philosophical implications of quantum physics, such as the nature of reality, free will, and the role of observation in measurement.\n\nLet me know where your curiosity takes you!",
+      "timestamp": 1758673594.110843,
+      "metadata": {}
+    }
+  ],
+  "metadata": {}
+}

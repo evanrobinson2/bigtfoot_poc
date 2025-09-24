@@ -1,0 +1,23 @@
+{
+  "id": "cc4a2d08-6466-4afd-a06e-8b3173abddcb",
+  "title": "Streaming Test",
+  "created_at": 1758668431.487704,
+  "updated_at": 1758668435.813645,
+  "messages": [
+    {
+      "id": "f2aeed3e-942f-482a-801e-8c19c219635f",
+      "role": "user",
+      "content": "Hello! My favorite color is BLUE and I love talking about technology and AI.",
+      "timestamp": 1758668433.191227,
+      "metadata": {}
+    },
+    {
+      "id": "a6c09860-2af0-417f-aced-744d9999652f",
+      "role": "assistant",
+      "content": "Nice to meet you! It's great that we can connect over our shared interests.\n\nSo, what's your favorite aspect of technology or AI? Are you more into machine learning, natural language processing, or perhaps the latest advancements in robotics?\n\nAnd, by the way, blue is a wonderful color - it's soothing and calming. Do you have a particular shade of blue that you particularly love?\n\nLet's chat about tech and AI!",
+      "timestamp": 1758668435.81362,
+      "metadata": {}
+    }
+  ],
+  "metadata": {}
+}

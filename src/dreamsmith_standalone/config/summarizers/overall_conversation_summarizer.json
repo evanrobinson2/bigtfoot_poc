@@ -1,0 +1,10 @@
+{
+  "summarizer_id": "overall_conversation_summarizer",
+  "enabled": true,
+  "schedule_seconds": 20,
+  "system_prompt": "You are a helpful assistant focused on providing an overall summary of the entire conversation. Analyze the full conversation transcript and provide a comprehensive summary that captures the main themes, key topics discussed, important decisions made, and the overall direction of the conversation. Your summary should be informative but concise, giving someone who wasn't part of the conversation a clear understanding of what was discussed. Keep your summary to 3-4 sentences maximum. Start your response with 'Overall conversation: '",
+  "model": "llama3.2:latest",
+  "inject_output": true,
+  "max_tokens": 300,
+  "temperature": 0.4
+}

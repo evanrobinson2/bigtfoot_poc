@@ -1,6 +1,9 @@
 #!/bin/bash
 
-echo "🚀 Starting Dreamsmith Multi-Agent System..."
+echo "🚀 Starting Dreamsmith Multi-Agent System (OpenWebUI Version)..."
+echo "   This version requires OpenWebUI and Docker"
+echo "   For the standalone version, use: ./start_standalone.sh"
+echo ""
 
 # Start OpenWebUI Docker container
 echo "🐳 Starting OpenWebUI Docker container..."
