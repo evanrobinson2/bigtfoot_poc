@@ -1,0 +1,29 @@
+version: '3.8'
+
+services:
+  # Local Supabase setup for development
+  postgres:
+    image: postgres:15
+    environment:
+      POSTGRES_DB: dreamsmith
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/schema.sql
+
+  # Supabase Studio (optional - for database management)
+  studio:
+    image: supabase/studio:latest
+    ports:
+      - "3000:3000"
+    environment:
+      SUPABASE_URL: http://localhost:8000
+      SUPABASE_ANON_KEY: your-anon-key
+    depends_on:
+      - postgres
+
+volumes:
+  postgres_data:
